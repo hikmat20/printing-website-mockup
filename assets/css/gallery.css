@@ -58,6 +58,12 @@ body.gallery{background:#f5f7fa;color:#1c2330;font-family:"Plus Jakarta Sans",sy
 .pal-chip{display:inline-flex;flex:none;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
 .pal-chip i{display:block;width:16px;height:28px}
 .pal-opt:focus-visible,.pal-x:focus-visible{outline:3px solid #14181f;outline-offset:2px}
+.pal-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pal-st{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:6px 10px;border:2px solid #e3e8ef;border-radius:12px;background:#fff;color:#1c2330;text-align:left;cursor:pointer;font:inherit;font-size:.88rem}
+.pal-st small{font-size:.74rem;font-weight:500;color:#5b6675}
+.pal-st:hover{background:#f5f7fa;border-color:#c5d0de}
+.pal-st[aria-pressed="true"]{border-color:#14181f;background:#f5f7fa}
+.pal-st:focus-visible{outline:3px solid #14181f;outline-offset:2px}
 .pal-note{margin:10px 0 0;color:#5b6675;font-size:.78rem}
 @media (max-width:575.98px){.pal-fab{width:48px}.pal-fab:hover,.pal-fab[aria-expanded="true"]{width:50px}.pal-panel{right:58px;width:calc(100vw - 70px)}}
 @media print{.pal-fab,.pal-panel{display:none}}
