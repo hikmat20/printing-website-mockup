@@ -7,8 +7,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = {'classic': 'showcase', 'modern': 'profile', 'bold': 'showcase', 'katalog': 'catalog',
-             'toko': 'shop', 'grafika': 'shop', 'compro': 'profile', 'etalase': 'ecommerce'}
-ORDER = ['classic', 'modern', 'bold', 'katalog', 'toko', 'grafika', 'compro', 'etalase']
+             'toko': 'shop', 'grafika': 'shop', 'compro': 'profile', 'etalase': 'ecommerce', 'showroom': 'showcase'}
+ORDER = ['classic', 'modern', 'bold', 'katalog', 'toko', 'grafika', 'compro', 'etalase', 'showroom']
 FEATURES = {
     'profile':   ['Profil usaha, layanan, portofolio, artikel, FAQ', 'Tanpa harga; pengunjung menghubungi lewat halaman Kontak'],
     'showcase':  ['Daftar layanan dengan harga dan halaman Harga', 'Pesan lewat WhatsApp dari setiap layanan'],

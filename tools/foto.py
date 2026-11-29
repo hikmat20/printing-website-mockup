@@ -1985,6 +1985,117 @@ def _(s):
     s.finish(.24, .05, warm=('#ffd9a0', .06))
 
 
+# ---------------------------------------------------------------------------------------------------------
+# KEMASAN: paper bag bertali pilin dan kotak kemasan (gaya mockup "shopping bag": satu latar polos, bayangan lembut)
+# ---------------------------------------------------------------------------------------------------------
+def bag_print(s, w, h, c1, c2, ink, name='Nama Usaha', hem=16, band=None):
+    """Cetakan merek di muka kantong (koordinat muka: asal kiri-atas, y ke bawah): lipatan atas, logo, nama, keterangan."""
+    cx = w / 2
+    cy = hem + (h - hem) * .36
+    r = w * .15
+    o = '<rect width="%s" height="%s" fill="#fff" opacity=".07"/>' % (f(w), f(hem))
+    o += '<path d="M0 %s H%s" stroke="#000" stroke-width="1.3" opacity=".2"/><path d="M0 %s H%s" stroke="#fff" stroke-width="1" opacity=".3"/>' % (f(hem), f(w), f(hem + 1.2), f(w))
+    o += '<circle cx="%s" cy="%s" r="%s" fill="%s"/><circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-width="%s" opacity=".9"/>' % (
+        f(cx), f(cy), f(r), c1, f(cx), f(cy), f(r * .62), c2, f(max(1.4, r * .13)))
+    o += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (f(cx), f(cy), f(r * .26), c2)
+    o += T(cx, cy + r + w * .13, name, w * .105, ink, anchor='middle')
+    o += lines(cx - w * .2, cy + r + w * .2, w * .4, 2, w * .04, col=ink, th=max(2, w * .016), last=.62, op=.45)
+    if band:
+        o += '<rect y="%s" width="%s" height="%s" fill="%s"/><rect y="%s" width="%s" height="%s" fill="%s"/>' % (
+            f(h - 22), f(w), f(11), band[0], f(h - 11), f(w), f(11), band[1])
+    return o
+
+
+def rope(s, cam, x1, x2, y, z_hole, z_top, lift, col, dark, wid=5.0, shade=False):
+    """Tali pilin: dua ujung di (x1, y) dan (x2, y), melengkung setinggi lift di atas tepi atas."""
+    p1, p2 = cam.P(x1, y, z_hole), cam.P(x2, y, z_hole)
+    c1, c2 = cam.P(x1 - 8, y, z_top + lift * 1.36), cam.P(x2 + 8, y, z_top + lift * 1.36)
+    d = 'M%s %sC%s %s %s %s %s %s' % (f(p1[0]), f(p1[1]), f(c1[0]), f(c1[1]), f(c2[0]), f(c2[1]), f(p2[0]), f(p2[1]))
+    if shade:
+        s.add('<path d="%s" transform="translate(2.5 3.5)" fill="none" stroke="%s" stroke-width="%s" opacity=".22" filter="%s"/>' % (d, s.shc, f(wid), s.blur(1.6)))
+    s.add('<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round"/>' % (d, col, f(wid)))
+    s.add('<path d="%s" fill="none" stroke="%s" stroke-width="%s" stroke-dasharray="1.5 2.5" opacity=".6"/>' % (d, dark, f(wid * .95)))
+    s.add('<path d="%s" fill="none" stroke="#fff" stroke-width="%s" stroke-dasharray="1.2 2.8" stroke-dashoffset="1.4" opacity=".4" transform="translate(-.6 -.9)"/>' % (d, f(wid * .35)))
+    for p in (p1, p2):
+        s.add('<circle cx="%s" cy="%s" r="%s" fill="%s"/><circle cx="%s" cy="%s" r="%s" fill="%s" opacity=".9"/>' % (
+            f(p[0]), f(p[1]), f(wid * .85), dark, f(p[0]), f(p[1]), f(wid * .5), col))
+
+
+def paper_bag(s, cam, x, y, w, d, h, body, side, top_in, art, rope_col, rope_dark, hem=16, lift=None, wid=5.2, front_tex=None):
+    """Paper bag berdiri (badan, lipatan atas, gusset samping, dua tali pilin)."""
+    lift = lift or h * .4
+    zh = h - hem * .55
+    xa, xb = x + w * .27, x + w * .73
+    box_shadow(s, cam, x, y, w, d, h, 0, (.5, .3), 9, .36)
+    # tali belakang: digambar sebelum badan agar pangkalnya tertutup tepi atas
+    rope(s, cam, xa, xb, y + d, h - 2, h, lift * 1.06, rope_col, rope_dark, wid, shade=False)
+    top_art = ('<rect width="%s" height="%s" fill="%s"/><rect x="2.2" y="2.2" width="%s" height="%s" rx="1.5" fill="%s"/>'
+               '<rect x="2.2" y="2.2" width="%s" height="%s" rx="1.5" fill="%s"/>') % (
+        f(w), f(d), body, f(w - 4.4), f(d - 4.4), top_in,
+        f(w - 4.4), f(d - 4.4), s.lg([(0, '#fff', .16), (.55, '#000', .05), (1, '#000', .34)], 0, 0, 0, 1))
+    gusset = ('<path d="M0 0 L%s %s L%s 0 Z" fill="#000" opacity=".16"/><path d="M%s %s V%s" stroke="#000" stroke-width="1.4" opacity=".22"/>'
+              '<path d="M%s %s V%s" stroke="#fff" stroke-width="1" opacity=".28"/>') % (
+        f(d / 2), f(hem * 1.5), f(d), f(d / 2), f(hem * 1.5), f(h), f(d / 2 + 1.1), f(hem * 1.5), f(h))
+    box(s, cam, x, y, 0, w, d, h, color=body, top=body, front=front_tex or body, side=side, art_top=top_art, art_front=art, art_right=gusset, hl=.55)
+    # lubang tali + tali depan
+    rope(s, cam, xa, xb, y, zh, h, lift, rope_col, rope_dark, wid, shade=True)
+
+
+@scene('services/cetak-paper-bag', 'Foto produk: tiga paper bag bertali pilin (kraft, putih, navy) dengan cetakan logo usaha')
+def _(s):
+    studio(s, 'dingin', (400, 280), 540)
+    cam = Cam(ey=(.46, -.38)).fit(-10, -45, 505, 130, 352, (40, 28, 760, 572))
+    kr = kraft_gradient(s)
+    # kraft besar
+    paper_bag(s, cam, 0, 45, 190, 84, 250, '#c9a272', '#a9804d', '#7a5a35', bag_print(s, 190, 250, NAVY, ORANGE, '#1e2733', hem=17), '#e9dcc0', '#9a7a4a', 17, 78, 5.4, front_tex=kr)
+    # putih sedang
+    paper_bag(s, cam, 222, 5, 152, 68, 190, '#f5f3ec', '#dcd8cf', '#9a968c', bag_print(s, 152, 190, TEAL, ORANGE, '#1e2733', hem=14, band=(TEAL, ORANGE)), '#d8d2c4', '#a9a290', 14, 62, 4.6)
+    # navy kecil
+    paper_bag(s, cam, 392, -42, 122, 56, 142, '#22476f', '#183657', '#0e2037', bag_print(s, 122, 142, '#f6f3ea', ORANGE, '#f6f3ea', hem=12), '#e6dcc4', '#a8996f', 12, 46, 4.2)
+    s.finish(.22, .05, warm=('#ffe2b8', .05))
+
+
+@scene('services/cetak-box-kemasan', 'Foto produk: kotak hadiah putih berpita, kotak mailer kraft bercetak logo, kotak kecil bermotif, dan kartu ucapan')
+def _(s):
+    studio(s, 'persik', (400, 300), 540)
+    cam = Cam(ey=(.5, -.36)).fit(-10, -75, 515, 250, 112, (34, 40, 766, 562))
+    kr = kraft_gradient(s)
+    # kotak hadiah putih: alas + tutup, pita navy dan simpul
+    box_shadow(s, cam, 0, 70, 215, 170, 100, 0, (.5, .3), 10, .34)
+    rib = lambda ln: '<rect x="%s" width="26" height="400" fill="%s"/><rect x="%s" width="26" height="400" fill="#fff" opacity=".12"/>' % (f(ln / 2 - 13), NAVY, f(ln / 2 - 13))
+    box(s, cam, 0, 70, 0, 215, 170, 66, color='#f6f4ee', top='#f6f4ee', art_front=rib(215), art_right=rib(170), hl=.5)
+    box(s, cam, -5, 65, 28, 225, 180, 42, color='#fbfaf6', top='#fbfaf6', art_top=rib(225), art_front=rib(225), art_right=rib(180), hl=.55)
+    bx, by = cam.P(107, 155, 70)
+    for sg in (-1, 1):
+        s.add('<ellipse cx="%s" cy="%s" rx="23" ry="12" fill="%s" transform="rotate(%s %s %s)"/>' % (f(bx + sg * 21), f(by - 8), NAVY, f(sg * -24), f(bx + sg * 21), f(by - 8)))
+        s.add('<ellipse cx="%s" cy="%s" rx="14" ry="6" fill="#fff" opacity=".16" transform="rotate(%s %s %s)"/>' % (f(bx + sg * 21), f(by - 10), f(sg * -24), f(bx + sg * 21), f(by - 8)))
+    s.add('<ellipse cx="%s" cy="%s" rx="9" ry="8" fill="%s"/><ellipse cx="%s" cy="%s" rx="5" ry="3" fill="#fff" opacity=".2"/>' % (f(bx), f(by - 7), darken(NAVY, .2), f(bx - 2), f(by - 10)))
+    # kotak mailer kraft bercetak
+    box_shadow(s, cam, 255, 60, 250, 175, 64, 0, (.5, .3), 9, .34)
+    top_art = ('<path d="M0 %s H250" stroke="#000" stroke-width="1.3" opacity=".2"/><path d="M0 %s H250" stroke="#fff" stroke-width="1" opacity=".3"/>' % (f(46), f(47.2)) +
+               '<circle cx="125" cy="98" r="34" fill="%s"/><circle cx="125" cy="98" r="21" fill="none" stroke="%s" stroke-width="3.4"/><circle cx="125" cy="98" r="8" fill="%s"/>' % (NAVY, ORANGE, ORANGE) +
+               T(125, 154, 'Nama Usaha', 21, NAVY, anchor='middle') + lines(80, 162, 90, 1, 1, col=NAVY, th=3, last=1, op=.45))
+    box(s, cam, 255, 60, 0, 250, 175, 64, color='#c9a272', top=kr, front=kr, side='#a9804d',
+        art_top=top_art, art_front='<path d="M0 12 H250" stroke="#000" stroke-width="1.2" opacity=".18"/><rect x="104" y="26" width="42" height="14" rx="3" fill="#fff" opacity=".35"/>', hl=.5)
+    # kotak kecil bermotif belang
+    box_shadow(s, cam, 100, -60, 130, 96, 70, 0, (.5, .3), 9, .34)
+    stripes = ''.join('<rect x="%s" width="13" height="400" fill="%s"/>' % (f(i * 26), c) for i, c in enumerate([ORANGE] * 12))
+    pat = '<rect width="400" height="400" fill="#fbfaf6"/>' + stripes
+    box(s, cam, 100, -60, 0, 130, 96, 70, color='#fbfaf6', top='#fbfaf6', front='#fbfaf6', side='#e8e4da',
+        art_top=pat + '<rect x="28" y="22" width="74" height="52" rx="6" fill="#fff"/>' + T(65, 53, 'Nama', 15, NAVY, anchor='middle'),
+        art_front=pat + '<rect x="40" y="19" width="50" height="32" rx="5" fill="#fff"/>' + T(65, 41, 'Usaha', 13, NAVY, anchor='middle'),
+        art_right=pat, hl=.5)
+    # kartu ucapan bertali
+    tx, ty = 600, 455
+    s.shadow([(tx - 52, ty - 52), (tx + 56, ty - 46), (tx + 62, ty + 58), (tx - 46, ty + 62)], 7, .3, 5, 9)
+    s.add('<g transform="rotate(8 %s %s)"><rect x="%s" y="%s" width="96" height="116" rx="7" fill="#fbfaf6"/><rect x="%s" y="%s" width="96" height="116" rx="7" fill="%s"/>' % (
+        f(tx), f(ty), f(tx - 48), f(ty - 58), f(tx - 48), f(ty - 58), s.lg([(0, '#fff', .3), (1, '#000', .08)], 0, 0, 1, 1)) +
+        '<circle cx="%s" cy="%s" r="5" fill="#cdd5de"/><circle cx="%s" cy="%s" r="2.6" fill="#8a96a3"/>' % (f(tx), f(ty - 44), f(tx), f(ty - 44)) +
+        T(tx, ty - 6, 'Terima', 17, NAVY, anchor='middle') + T(tx, ty + 15, 'kasih!', 17, ORANGE, anchor='middle') +
+        lines(tx - 28, ty + 32, 56, 1, 1, col=NAVY, th=3, last=1, op=.4) + '</g>')
+    s.finish(.22, .05, warm=('#ffd9a0', .05))
+
+
 # ==== AKHIR ADEGAN ====
 
 

@@ -18,7 +18,7 @@ Repo ini sekarang **hanya demo untuk calon klien**, bukan platform multi-tenant.
 per klien dari template tertentu; di sini tidak ada backend.
 
 - `index.html` (root) = **galeri pilihan template** (8 kartu dengan tangkapan layar).
-- Tiap template punya folder sendiri: `classic/ modern/ bold/ katalog/ toko/ grafika/ compro/ etalase/`.
+- Tiap template punya folder sendiri: `classic/ modern/ bold/ katalog/ toko/ grafika/ compro/ etalase/ showroom/`.
   Isinya HTML statis siap pakai (beranda, layanan + satu halaman per layanan `layanan-<slug>.html`, harga,
   portofolio, tentang, blog + `artikel-<slug>.html`, kontak, FAQ; plus keranjang, status pesanan, checkout
   bila paketnya memerlukan).
@@ -38,7 +38,7 @@ Folder template **dihasilkan**, jangan diedit tangan. Ubah sumbernya (mesin di `
 lalu:
 
 ```
-python3 tools/bake.py            # semua template (atau: python3 tools/bake.py etalase)
+python3 tools/bake.py            # semua template (atau: python3 tools/bake.py showroom)
 python3 tools/gallery.py         # galeri root + tangkapan layar
 ```
 
@@ -92,7 +92,7 @@ Parameter URL hanya untuk pratinjau. Di produksi pengaturan ini disimpan di data
 index.html                    Galeri pilihan template (dihasilkan tools/gallery.py)
 home.html                     Cangkang beranda mesin lama (sumber bake): <main id="main"> diisi dari data
 tools/bake.py tools/gallery.py  Pembuat folder template statis dan galeri
-classic/ modern/ bold/ katalog/ toko/ grafika/ compro/ etalase/   HTML statis per template (hasil bake)
+classic/ modern/ bold/ katalog/ toko/ grafika/ compro/ etalase/ showroom/   HTML statis per template (hasil bake)
 services.html service-detail.html pricing.html portfolio.html about.html contact.html blog.html article-detail.html faq.html
                               Cangkang halaman internal (9 halaman)
 demo.html                      Halaman demo/penjualan platform: pilih paket x template x halaman x perangkat (assets/js/demo.js, assets/css/demo.css)
@@ -133,6 +133,7 @@ Template = **skin visual** (`templates/<id>.css`) + **susunan beranda bawaan** (
 | `compro` | Profil perusahaan editorial (paket Company Profile): menu samping tetap, hero layar penuh, angka besar, layanan sebagai daftar bernomor, tanpa kartu/bayangan | rail | flat | square | Raleway / Source Sans 3 |
 | `etalase` | Butik online (paket Full E-commerce): merek di tengah, keranjang membuka laci geser, hero berubin, kategori bulat bergambar, galeri produk + kotak beli, checkout fokus | boutique | outlined | pill | Work Sans / Nunito |
 | `grafika` | Marketplace cetak (referensi primagraphia.co.id): banner promo bergeser, mosaik kategori bergambar, produk bertab (Terlaris / Baru / Semua), jelajah per kategori, deret merek berjalan, artikel terbaru; header dua baris dengan pencarian pil dan total keranjang | market | elevated | pill | Montserrat / Inter |
+| `showroom` | Katalog percetakan serba ada (referensi gadangprinting.com): hero poster dengan satu ajakan WhatsApp, dua promo besar, produk per kategori dengan kartu persegi dan tombol Pesan, foto fasilitas produksi, bilah bantuan | standard | outlined | rounded | Roboto / Roboto |
 
 Atribut pada `<html>` yang ditulis `main.js`: `data-template`, `data-header`, `data-card`, `data-buttons`.
 
@@ -335,6 +336,22 @@ Template untuk paket Full E-commerce (`?package=ecommerce&template=etalase`; pre
   (merek, "Pembayaran aman", kembali ke keranjang) dan footer (hak cipta + bantuan), menyembunyikan breadcrumb, dan menandai `<html data-checkout="focus">`.
 - Laravel: header = layout `layouts/boutique` dipilih dari `site.header`; laci = `<x-cart.drawer>` (Livewire/Alpine) membaca keranjang sesi yang sama; `focus` = layout `layouts/checkout-focus`.
 
+### Template Showroom: hero poster, promo besar, katalog per kategori, fasilitas
+
+Template Showcase + WhatsApp (`?package=showcase&template=showroom`), tata letak mengikuti katalog percetakan serba ada (gadangprinting.com).
+Berbeda dari referensinya, harga tetap tampil di kartu karena paket Showcase menampilkan harga; hero dan promo adalah susunan sendiri.
+
+- Hero `poster` (`sections.js`, `heroPoster`): spanduk lebar dengan `tenant.hero.image` (dekoratif), judul, satu tombol WhatsApp (paket
+  Profile: ke halaman Kontak), satu tautan teks ke layanan, dan hingga tiga poin dari `hero.points`.
+- Promo `feature`: dua kartu besar dari `tenant.promos` (`limit` bawaan 2) dengan `image`/`imageAlt` (opsional; bila kosong dipakai gambar
+  layanan tujuan) dan `cta` (label tombol).
+- Section `catblocks` (`homeText.catblocks`): satu blok per kategori yang punya layanan, judul tertaut, "Lihat semua", empat kartu (`limit`).
+- Section `facilities` (`homeText.facilities`, data `tenant.facilities = [{ image, imageAlt, title }]`): foto pertama besar, sisanya kotak.
+- Kartu layanan: `templates.showroom.card.actionLabel = 'Pesan'` membuat tombol WhatsApp berlabel teks (`main.js`, `serviceCard`); kartu persegi,
+  judul dan uraian dua baris, label kategori disembunyikan di dalam blok katalog.
+- 10 palet menurut jenis usaha (Cetak serba ada, Souvenir & kado, Premium & korporat); gambar ikut palet lewat `assets/images-showroom-<palet>/`.
+- Laravel: komponen `<x-section.catblocks />`, `<x-section.facilities />`, tabel `facilities` (urutan, foto, judul) milik tenant.
+
 ## Halaman demo (`demo.html`)
 
 Materi penjualan untuk ditunjukkan ke calon client; **bukan halaman tenant** (tidak memakai header/footer tenant, noindex).
@@ -373,7 +390,7 @@ Latar belang (putih / abu) dihitung otomatis dari urutan section yang tampil.
 
 | Section | Varian (yang pertama = bawaan) |
 |---|---|
-| hero | split, centered, dark, banner, fullbleed |
+| hero | split, centered, dark, banner, fullbleed, tiles, poster |
 | trust | bar, cards |
 | categories | grid, compact, mosaic, rows |
 | services | grid, slider, tabs, rows |
@@ -385,6 +402,9 @@ Latar belang (putih / abu) dihitung otomatis dari urutan section yang tampil.
 | faq | list, columns |
 | location | split, stacked |
 | stats | band |
+| promo | tiles, feature |
+| catblocks | blocks |
+| facilities | gallery |
 | cta | gradient, solid, card, strip |
 
 ### Tombol WhatsApp mengambang (tautan kustom)
@@ -459,7 +479,7 @@ bawaan header/kartu/tombol/font dan susunan `home`.
 - Beberapa label UI masih tertulis di kode, bukan di data tenant (mis. "Petunjuk Arah", "Chat WhatsApp",
   "Lihat Daftar Harga", teks footer). Pada produksi pindahkan ke berkas bahasa Laravel (`lang/id`).
 - `--header-h: 68px` tidak berada pada kelipatan 8px yang dipakai bagian lain.
-- Gambar adalah ilustrasi SVG buatan sendiri. Ganti dengan foto tenant di produksi;
+- Gambar adalah ilustrasi SVG buatan sendiri dan mockup SVG "Foto produk" (`tools/foto.py`, bukan foto sungguhan). Ganti dengan foto tenant di produksi;
   `og:image` sebaiknya JPG/PNG 1200×630.
 - Semua 9 halaman internal sudah ada. Slug detail layanan dan detail artikel memakai hash hanya di mockup;
   di Laravel memakai rute `/layanan/{slug}` dan `/artikel/{slug}`.

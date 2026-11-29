@@ -423,6 +423,9 @@ window.TENANTS['sinar-copy'] = {
     faq:          { eyebrow: 'FAQ', title: 'Pertanyaan yang Sering Diajukan', cta: { label: 'Lihat semua pertanyaan', route: 'faq' } },
     location:     { eyebrow: 'Lokasi', title: 'Kunjungi Toko Kami', text: 'Datang langsung untuk konsultasi, cek contoh kertas, atau ambil pesanan.' },
     promo:        { eyebrow: 'Promo & Pilihan', title: 'Pilihan untuk Kebutuhan Anda', text: 'Pintasan ke layanan yang paling sering dicari.' },
+    /* Section template Showroom */
+    catblocks:    { eyebrow: 'Katalog Produk', title: 'Produk Cetak Pilihan', text: 'Pilih produk, lihat detailnya, lalu pesan langsung lewat WhatsApp.', more: 'Lihat semua' },
+    facilities:   { eyebrow: 'Fasilitas Produksi', title: 'Dikerjakan di Ruang Produksi Sendiri', text: 'Mesin dan ruang kerja kami terawat, sehingga pesanan selesai cepat dan hasilnya konsisten.' },
     /* Section B2B (template Katalog) */
     catshow:      { eyebrow: 'Jelajahi', title: 'Jelajahi per Kategori', text: 'Pilih kategori, lihat produk pilihannya langsung di sini.', cta: { label: 'Lihat Semua Produk', route: 'services' } },
     articles:     { eyebrow: 'Artikel', title: 'Tips & Panduan Cetak', text: 'Bacaan singkat agar hasil cetak sesuai harapan dan biaya tetap terkendali.', cta: { label: 'Lihat Semua Artikel', route: 'blog' } },
@@ -476,9 +479,19 @@ window.TENANTS['sinar-copy'] = {
   /* ---------- Section promo (template Toko / paket Semi e-commerce) ----------
      Tiap ubin menaut ke kategori atau layanan: { icon, title, text, badge?, route, slug? } */
   promos: [
-    { icon: 'ruler', title: 'Banner & Spanduk', text: 'Cetak ukuran besar untuk acara dan toko.', badge: 'Terlaris', route: 'category', slug: 'large-format' },
-    { icon: 'book-open-check', title: 'Jilid Skripsi', text: 'Hard cover emas, siap sidang.', badge: 'Musim Sidang', route: 'service', slug: 'jilid-buku' },
-    { icon: 'megaphone', title: 'Kartu Nama & Brosur', text: 'Materi promosi untuk usaha Anda.', route: 'category', slug: 'media-promosi' }
+    { icon: 'ruler', title: 'Banner & Spanduk', text: 'Cetak ukuran besar untuk acara dan toko.', badge: 'Terlaris', route: 'category', slug: 'large-format', cta: 'Lihat Produk', image: 'assets/images/services/cetak-banner.svg', imageAlt: 'Tiga roll-up banner cetak berdiri' },
+    { icon: 'book-open-check', title: 'Jilid Skripsi', text: 'Hard cover emas, siap sidang.', badge: 'Musim Sidang', route: 'service', slug: 'jilid-buku', cta: 'Lihat Detail' },
+    { icon: 'megaphone', title: 'Kartu Nama & Brosur', text: 'Materi promosi untuk usaha Anda.', route: 'category', slug: 'media-promosi', cta: 'Lihat Produk', image: 'assets/images/services/cetak-brosur.svg', imageAlt: 'Brosur lipat tiga berwarna' }
+  ],
+
+  /* ---------- Fasilitas produksi (section "facilities", template Showroom) ----------
+     Tiap foto: { image, imageAlt, title }. Laravel: tabel facilities (urutan, foto, judul), dikelola tenant. Contoh ini memakai gambar yang sudah ada. */
+  facilities: [
+    { image: 'assets/images/general/ruang-produksi.svg', imageAlt: 'Ruang produksi dengan dua mesin cetak dan hasil cetaknya', title: 'Ruang Produksi' },
+    { image: 'assets/images/services/print-a0.svg', imageAlt: 'Plotter yang mencetak gambar teknik ukuran besar', title: 'Plotter Ukuran Besar' },
+    { image: 'assets/images/services/digital-printing.svg', imageAlt: 'Lembar cetak dengan lingkaran warna cyan, magenta, dan kuning', title: 'Digital Printing Full Color' },
+    { image: 'assets/images/services/laminating.svg', imageAlt: 'Dokumen dilapisi plastik laminating mengkilap', title: 'Laminating & Finishing' },
+    { image: 'assets/images/general/tempat-usaha.svg', imageAlt: 'Tampak depan toko dengan kanopi oranye', title: 'Toko & Layanan Pelanggan' }
   ],
 
   /* ---------- Banner beranda (hero varian "banner", template Grafika) ----------
@@ -597,7 +610,7 @@ window.TENANTS['sinar-copy'] = {
     { slug: 'large-format',   name: 'Large Format',            icon: 'ruler', description: 'Cetak ukuran besar A2, A1, A0, plus banner dan spanduk.' },
     { slug: 'finishing',      name: 'Jilid & Laminating',      icon: 'book-open-check', description: 'Jilid skripsi, laporan, dan laminating dokumen penting.' },
     { slug: 'digital-printing', name: 'Digital Printing',      icon: 'palette', description: 'Cetak full color untuk sticker, poster, dan materi visual.' },
-    { slug: 'media-promosi',  name: 'Brosur & Kartu Nama',     icon: 'megaphone', description: 'Materi promosi untuk usaha: brosur, flyer, dan kartu nama.' },
+    { slug: 'media-promosi',  name: 'Promosi & Kemasan',       icon: 'megaphone', description: 'Materi promosi dan kemasan bercetak logo usaha: brosur, kartu nama, paper bag, dan kotak kemasan.' },
     { slug: 'buku-undangan',  name: 'Buku & Undangan',         icon: 'book-marked', description: 'Cetak buku, buku acara, dan undangan dengan berbagai pilihan kertas.' }
   ],
 
@@ -876,6 +889,46 @@ window.TENANTS['sinar-copy'] = {
       ],
       faqs: [{ q: 'Apakah bisa dicetak 1 eksemplar dulu?', a: 'Bisa untuk contoh (mock-up). Harga satuan lebih tinggi dari harga cetak massal.', byPackage: { profile: { a: 'Bisa untuk contoh (mock-up). Hubungi kami untuk mengatur jumlah dan jadwalnya.' } } }],
       related: ['jilid-buku', 'cetak-undangan', 'print-a4']
+    },
+    {
+      slug: 'cetak-paper-bag', tags: ['baru'], name: 'Cetak Paper Bag', category: 'media-promosi', featured: true,
+      image: 'assets/images/services/cetak-paper-bag.svg', imageAlt: 'Dua paper bag bertali dengan logo usaha',
+      short: 'Paper bag kraft atau art carton bercetak logo, dengan tali pilin atau pita.',
+      description: 'Paper bag untuk toko, kafe, butik, dan hantaran. Pilih kertas kraft atau art carton, cetak satu atau dua warna, lalu tentukan jenis tali. Tersedia ukuran kecil sampai besar, dan kami sarankan ukuran sesuai isi barang agar tidak longgar.',
+      priceFrom: 3500, unit: 'pcs', eta: '5–7 hari kerja',
+      specs: [{ label: 'Bahan', value: 'Kraft 150 gsm atau art carton 230 gsm' }, { label: 'Ukuran', value: 'S, M, L, atau ukuran khusus' }, { label: 'Tali', value: 'Pilin kertas, pita, atau tali kur' }, { label: 'Minimal pesan', value: '100 pcs' }],
+      options: [
+        { label: 'Bahan', choices: ['Kraft', 'Art carton'], prices: { 'Art carton': 1500 } },
+        { label: 'Ukuran', choices: ['Kecil', 'Sedang', 'Besar'], prices: { 'Sedang': 1000, 'Besar': 2500 } },
+        { label: 'Tali', choices: ['Pilin kertas', 'Pita'] }
+      ],
+      pricing: [
+        { spec: 'Kraft kecil, cetak 1 warna (min. 100 pcs)', unit: 'pcs', price: 3500, note: '' },
+        { spec: 'Kraft sedang, cetak 1 warna (min. 100 pcs)', unit: 'pcs', price: 4500, note: '' },
+        { spec: 'Art carton sedang, full color (min. 100 pcs)', unit: 'pcs', price: 7000, note: 'Laminasi doff' }
+      ],
+      faqs: [{ q: 'Berapa minimal pemesanan?', a: 'Minimal 100 pcs per ukuran. Untuk jumlah lebih banyak, kami hitungkan harga yang lebih hemat.' },
+             { q: 'Bisa memakai logo sendiri?', a: 'Bisa. Kirim logo dalam format vektor (AI, CDR, atau PDF), atau gunakan layanan desain kami.' }],
+      related: ['cetak-box-kemasan', 'cetak-sticker', 'kartu-nama']
+    },
+    {
+      slug: 'cetak-box-kemasan', tags: ['baru'], name: 'Cetak Box Kemasan', category: 'media-promosi', featured: false,
+      image: 'assets/images/services/cetak-box-kemasan.svg', imageAlt: 'Kotak hadiah putih berpita dan kotak kecil bercetak logo',
+      short: 'Kotak hadiah, mailer, dan kemasan makanan bercetak logo dengan ukuran sesuai produk.',
+      description: 'Box kemasan untuk hantaran, olshop, dan produk makanan. Dibuat dari kraft atau ivory dengan cetak sesuai desain, lalu dipotong dan dilipat sesuai ukuran produk Anda. Kirim ukuran isi, kami bantu menentukan jenis box yang cocok.',
+      priceFrom: 6000, unit: 'pcs', eta: '5–7 hari kerja',
+      specs: [{ label: 'Bahan', value: 'Kraft, ivory 310 gsm, atau duplex' }, { label: 'Jenis', value: 'Hantaran, mailer, dan kotak makanan' }, { label: 'Finishing', value: 'Laminasi doff atau glossy, spot UV' }, { label: 'Minimal pesan', value: '50 pcs' }],
+      options: [
+        { label: 'Jenis', choices: ['Mailer', 'Hantaran', 'Kotak makanan'], prices: { 'Hantaran': 2500 } },
+        { label: 'Laminasi', choices: ['Tanpa', 'Doff', 'Glossy'], prices: { 'Doff': 1000, 'Glossy': 1000 } }
+      ],
+      pricing: [
+        { spec: 'Mailer kraft, cetak 1 warna (min. 50 pcs)', unit: 'pcs', price: 6000, note: '' },
+        { spec: 'Kotak makanan ivory, full color (min. 50 pcs)', unit: 'pcs', price: 8500, note: '' },
+        { spec: 'Hantaran bertutup, full color (min. 50 pcs)', unit: 'pcs', price: 12000, note: 'Dengan laminasi' }
+      ],
+      faqs: [{ q: 'Bisa dibuatkan ukuran khusus?', a: 'Bisa. Sebutkan panjang, lebar, dan tinggi isi produk, lalu kami bantu membuat pola potongnya.' }],
+      related: ['cetak-paper-bag', 'cetak-sticker', 'cetak-undangan']
     }
   ],
 

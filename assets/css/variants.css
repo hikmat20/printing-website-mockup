@@ -734,3 +734,64 @@ html[data-checkout="focus"] .site-footer { padding: 0; }
 html[data-checkout="focus"] .breadcrumb-wrap { display: none; }
 html[data-checkout="focus"] .page-head { padding-block: 1.5rem 1rem; }
 html[data-checkout="focus"] .page-head h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin-bottom: .25rem; }
+
+/* 18. Section template Showroom -------------------------------------------- */
+/* Hero poster: spanduk lebar bergambar, satu ajakan WhatsApp + satu tautan teks + deret poin. Gambar dekoratif (alt kosong). */
+.hero--poster { background: var(--c-primary-dark); color: var(--c-on-dark); padding: 0; isolation: isolate; }
+.hero--poster::before { display: none; }
+.poster-art { position: absolute; inset: 0; z-index: -1; }
+.poster-art img { width: 100%; height: 100%; object-fit: cover; object-position: 75% center; display: block; }
+.poster-art::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--c-primary-dark) 84%, transparent); }
+.poster-copy { padding: 3rem 0 2.5rem; max-width: 640px; }
+.hero--poster .hero-kicker { color: var(--c-accent-lt, var(--c-accent)); margin-bottom: 1rem; }
+.hero--poster h1 { color: var(--c-on-dark); font-size: clamp(1.875rem, 1.3rem + 2.8vw, 3.25rem); line-height: 1.1; margin-bottom: 1rem; }
+.hero--poster .hero-sub { color: var(--c-on-dark-soft); font-size: 1.0625rem; max-width: 560px; margin-bottom: 1.5rem; }
+.hero--poster .hero-actions { align-items: center; gap: .75rem 1.5rem; margin-bottom: 1.75rem; }
+.hero--poster .hero-actions .btn { flex: 0 1 auto; }
+.poster-link { display: inline-flex; align-items: center; gap: .4rem; color: var(--c-on-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, #fff 45%, transparent); }
+.poster-link:hover { color: var(--c-on-dark); text-decoration-color: var(--c-on-dark); }
+.poster-link .i { transition: transform .18s; }
+.poster-link:hover .i { transform: translateX(3px); }
+.poster-points { list-style: none; margin: 0; padding: 1.25rem 0 0; border-top: 1px solid rgba(255, 255, 255, .2); display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9375rem; font-weight: 500; color: var(--c-on-dark-soft); }
+.poster-points li { display: flex; align-items: center; gap: .5rem; }
+.poster-points .i { color: var(--c-accent-lt, var(--c-accent)); flex: none; }
+@media (min-width: 992px) {
+  .poster-copy { padding: 5rem 0 4.5rem; }
+  /* Gambar di sisi kanan, memudar ke warna dasar di sisi kiri; teks tetap di atas warna polos */
+  .poster-art { left: 44%; }
+  .poster-art img { object-position: center; -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 20%, #000 62%); mask-image: linear-gradient(90deg, transparent 0%, transparent 20%, #000 62%); }
+  .poster-art::after { background: color-mix(in srgb, var(--c-primary-dark) 12%, transparent); }
+}
+
+/* Promo besar: dua kartu bergambar, tombol tunggal */
+.promo-feat { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; overflow: hidden; border-radius: var(--r-card); border: 1px solid var(--c-border); background: var(--c-card); box-shadow: var(--shadow-sm); }
+.promo-feat-media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--c-primary-light); }
+.promo-feat-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.promo-feat-body { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; padding: 1.25rem 1.25rem 1.4rem; }
+.promo-feat-body h3 { margin: .15rem 0 0; font-size: 1.375rem; }
+.promo-feat-body p { margin: 0 0 .85rem; color: var(--c-muted); }
+.promo-feat-body .btn { margin-top: auto; }
+@media (min-width: 576px) { .promo-feat { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .promo-feat-media { aspect-ratio: auto; min-height: 220px; } .promo-feat-body { justify-content: center; padding: 1.5rem; } }
+
+/* Katalog per kategori: judul tertaut + "Lihat semua" + deret kartu */
+.cat-block + .cat-block { margin-top: 2.5rem; }
+.cat-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; flex-wrap: wrap; margin-bottom: 1rem; padding-bottom: .65rem; border-bottom: 1px solid var(--c-border); }
+.cat-block-head h3 { margin: 0; font-size: 1.25rem; }
+.cat-block-head h3 a { color: inherit; }
+.cat-block-head .link-arrow { font-size: .9375rem; }
+
+/* Fasilitas produksi: foto pertama besar (2x2), sisanya satu kotak */
+.facility-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.facility { margin: 0; }
+.facility.is-wide { grid-column: 1 / -1; }
+.facility figure { position: relative; margin: 0; height: 100%; min-height: 150px; overflow: hidden; border-radius: var(--r-media); background: var(--c-primary-light); }
+.facility.is-wide figure { min-height: 220px; }
+.facility img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+.facility:hover img { transform: scale(1.04); }
+.facility figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.75rem .9rem .75rem; color: #fff; font-weight: 600; font-size: .9375rem; background: linear-gradient(180deg, transparent, rgba(8, 14, 26, .82)); }
+@media (min-width: 992px) {
+  .facility-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 1rem; }
+  .facility.is-wide { grid-column: span 2; grid-row: span 2; }
+  .facility figure, .facility.is-wide figure { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .facility img, .poster-link .i { transition: none; } }

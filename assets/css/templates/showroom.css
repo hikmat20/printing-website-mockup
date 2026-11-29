@@ -1,0 +1,62 @@
+/* ==========================================================================
+   templates/showroom.css — Template "Showroom" (katalog percetakan serba ada)
+   Karakter: etalase katalog yang rapat dan jelas — header putih standar, hero poster dengan satu ajakan WhatsApp,
+   dua promo besar, katalog per kategori dengan kartu persegi (label kategori, judul, uraian dua baris, Lihat Detail + Pesan),
+   foto fasilitas produksi, dan bilah bantuan di bawah.
+   Struktur tiap bagian ada di variants.css (bagian 18); berkas ini hanya kulit. Warna & font tetap milik tenant.
+   Susunan beranda bawaan: PLATFORM.templates.showroom
+   ========================================================================== */
+
+[data-template="showroom"] {
+  --r-card: 12px;
+  --r-media: 14px;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--c-primary) 8%, transparent);
+  --shadow-md: 0 10px 26px -14px color-mix(in srgb, var(--c-primary) 34%, transparent);
+  --c-accent-lt: color-mix(in srgb, var(--c-accent) 40%, #fff);   /* aksen di atas permukaan gelap */
+  --section-y: 2.75rem;
+}
+@media (min-width: 768px) { [data-template="showroom"] { --section-y: 3.75rem; } }
+
+[data-template="showroom"] h1, [data-template="showroom"] h2, [data-template="showroom"] h3 { letter-spacing: -.015em; }
+[data-template="showroom"] .section-head { max-width: 720px; }
+[data-template="showroom"] .section-head h2 { font-weight: 800; }
+[data-template="showroom"] .eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: .75rem; font-weight: 800; color: var(--c-accent-dark); }
+
+/* Header putih bergaris tipis */
+[data-template="showroom"] .site-header { background: var(--c-card); border-bottom: 1px solid var(--c-border); }
+
+/* Tombol ajakan utama memakai aksen (kontras teks: --c-on-accent) */
+[data-template="showroom"] .hero--poster .btn-wa { box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .55); }
+[data-template="showroom"] .cta-strip .btn-brand { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
+
+/* Promo besar */
+[data-template="showroom"] .promo-feat { transition: box-shadow .18s, border-color .18s; }
+[data-template="showroom"] .promo-feat:hover { box-shadow: var(--shadow-md); border-color: var(--c-primary); }
+[data-template="showroom"] .promo-feat-body .promo-badge { margin-bottom: .1rem; }
+
+/* Kartu produk persegi: label kategori, judul dan uraian maksimal dua baris, dua tombol sejajar */
+[data-template="showroom"] .service-card { border-radius: var(--r-card); }
+[data-template="showroom"] .service-card .card-media { aspect-ratio: 1 / 1; }
+[data-template="showroom"] .service-card .tag { background: var(--c-primary-light); color: var(--c-primary-dark); box-shadow: none; font-weight: 700; }
+[data-template="showroom"] .service-card .card-body-x { padding: .9rem .95rem 1rem; gap: .4rem; }
+[data-template="showroom"] .service-card h3 { font-size: 1rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-template="showroom"] .service-card .card-body-x > p { font-size: .875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-template="showroom"] .service-card .card-actions { gap: .5rem; flex-wrap: wrap; }
+[data-template="showroom"] .service-card .card-actions .btn { flex: 1 1 auto; justify-content: center; }
+@media (max-width: 575.98px) { [data-template="showroom"] .service-card .card-actions { flex-direction: column; } [data-template="showroom"] .service-card .card-body-x { padding: .75rem .75rem .85rem; } }
+
+/* Blok katalog: judul blok dengan penanda aksen; label kategori di kartu disembunyikan (sudah jadi judul blok) */
+[data-template="showroom"] .cat-block .service-card .tag { display: none; }
+[data-template="showroom"] .cat-block-head h3 { position: relative; padding-left: .85rem; }
+[data-template="showroom"] .cat-block-head h3::before { content: ""; position: absolute; left: 0; top: .2em; bottom: .2em; width: 4px; border-radius: 4px; background: var(--c-accent); }
+
+/* Fasilitas */
+[data-template="showroom"] .facility figure { box-shadow: var(--shadow-sm); }
+
+/* Cara pemesanan: dua kolom rapat di ponsel agar empat langkah tidak memanjang */
+@media (max-width: 575.98px) {
+  [data-template="showroom"] .steps--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .75rem; }
+  [data-template="showroom"] .steps--cards .step { padding: 1.25rem .85rem .95rem; }
+  [data-template="showroom"] .steps--cards .step h3 { font-size: .9375rem; }
+  [data-template="showroom"] .steps--cards .step p { font-size: .8125rem; }
+}
