@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="pf-banner-grand-opening-t">
+<title id="pf-banner-grand-opening-t">Foto produk: spanduk vinyl grand opening tergantung di dinding dengan mata ayam dan tali</title>
+<defs>
+<linearGradient id="pf-banner-grand-opening-g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0f4f8"/><stop offset="0.5" stop-color="#dde5ec"/><stop offset="1" stop-color="#c9d4de"/></linearGradient>
+<radialGradient id="pf-banner-grand-opening-r2" cx="400" cy="250" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity="0.6"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0.21"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<linearGradient id="pf-banner-grand-opening-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.1"/><stop offset="0.25" stop-color="#000" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0.16"/></linearGradient>
+<linearGradient id="pf-banner-grand-opening-g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="1" stop-color="#000" stop-opacity="0.06"/></linearGradient>
+<linearGradient id="pf-banner-grand-opening-g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<filter id="pf-banner-grand-opening-b6" filterUnits="userSpaceOnUse" x="-80" y="-80" width="960" height="760"><feGaussianBlur stdDeviation="24"/></filter>
+<filter id="pf-banner-grand-opening-b7" filterUnits="userSpaceOnUse" x="-80" y="-80" width="960" height="760"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="pf-banner-grand-opening-b8" filterUnits="userSpaceOnUse" x="-80" y="-80" width="960" height="760"><feGaussianBlur stdDeviation="2"/></filter>
+<linearGradient id="pf-banner-grand-opening-g9" x1="0" y1="0" x2="1" y2="0.1"><stop offset="0" stop-color="#000" stop-opacity="0.03"/><stop offset="0.1" stop-color="#fff" stop-opacity="0.07"/><stop offset="0.22" stop-color="#000" stop-opacity="0.07"/><stop offset="0.36" stop-color="#fff" stop-opacity="0.07"/><stop offset="0.5" stop-color="#000" stop-opacity="0.05"/><stop offset="0.64" stop-color="#fff" stop-opacity="0.07"/><stop offset="0.78" stop-color="#000" stop-opacity="0.07"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0.04"/></linearGradient>
+<linearGradient id="pf-banner-grand-opening-g10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.15" stop-color="#fff" stop-opacity="0"/><stop offset="0.8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.16"/></linearGradient>
+<clipPath id="pf-banner-grand-opening-c11"><path d="M62 172Q400.0 181 738 172L738 436Q400.0 447 62 436Z"/></clipPath>
+<linearGradient id="pf-banner-grand-opening-g12" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c15d48"/><stop offset="1" stop-color="#903725"/></linearGradient>
+<filter id="pf-banner-grand-opening-b13" filterUnits="userSpaceOnUse" x="-80" y="-80" width="960" height="760"><feGaussianBlur stdDeviation="1.6"/></filter>
+<radialGradient id="pf-banner-grand-opening-r14" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#b8c0ca"/><stop offset="1" stop-color="#7c8591"/></radialGradient>
+<radialGradient id="pf-banner-grand-opening-r15" cx="0.5" cy="0.5" r="0.78"><stop offset="0.5" stop-color="#0b1220" stop-opacity="0"/><stop offset="1" stop-color="#0b1220" stop-opacity="0.26"/></radialGradient>
+<filter id="pf-banner-grand-opening-n16" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs>
+<rect width="800" height="600" fill="url(#pf-banner-grand-opening-g1)"/>
+<rect width="800" height="600" fill="url(#pf-banner-grand-opening-r2)"/>
+<rect y="515" width="800" height="85" fill="url(#pf-banner-grand-opening-g3)"/>
+<rect y="506" width="800" height="9" fill="url(#pf-banner-grand-opening-g4)"/>
+
+<rect y="515" width="800" height="22" fill="url(#pf-banner-grand-opening-g5)"/>
+<polygon points="74,194 750,194 750,464 74,464" fill="#1b2535" opacity="0.2" filter="url(#pf-banner-grand-opening-b6)"/>
+<polygon points="69,184 745,184 745,454 69,454" fill="#1b2535" opacity="0.3" filter="url(#pf-banner-grand-opening-b7)"/>
+<polygon points="63,172 739,172 739,442 63,442" fill="#1b2535" opacity="0.35" filter="url(#pf-banner-grand-opening-b8)"/>
+<g clip-path="url(#pf-banner-grand-opening-c11)"><g transform="translate(62 170)"><rect width="676" height="278" fill="url(#pf-banner-grand-opening-g12)"/><circle cx="655.7" cy="22.2" r="116.8" fill="#f6c935" opacity=".9"/><circle cx="655.7" cy="22.2" r="69.5" fill="#fff" opacity=".18"/><rect y="194.6" width="676" height="83.4" fill="#fff" opacity=".12"/><text x="40.6" y="139" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="52.8" font-weight="700" fill="#fff" letter-spacing="2" textLength="503.4" lengthAdjust="spacingAndGlyphs">GRAND OPENING</text><text x="40.6" y="222.4" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-size="33.4" font-weight="700" fill="#fff" letter-spacing="1" opacity="0.85" textLength="215" lengthAdjust="spacingAndGlyphs">Nama Usaha</text><rect width="676" height="278" fill="url(#pf-banner-grand-opening-g9)"/><rect width="676" height="278" fill="url(#pf-banner-grand-opening-g10)"/><path d="M10 11H666 M10 262H666" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 4" opacity=".6" fill="none"/></g></g>
+<path d="M62 172Q400.0 181 738 172L738 436Q400.0 447 62 436Z" fill="none" stroke="#fff" stroke-width="1" opacity=".35"/>
+<circle cx="77" cy="186" r="7" fill="#000" opacity=".28" filter="url(#pf-banner-grand-opening-b13)" transform="translate(1.5 2.5)"/><circle cx="77" cy="186" r="7" fill="url(#pf-banner-grand-opening-r14)"/><circle cx="77" cy="186" r="3.2" fill="#3a4049"/><circle cx="77.8" cy="187" r="2.1" fill="#000" opacity=".35"/>
+<circle cx="723" cy="186" r="7" fill="#000" opacity=".28" filter="url(#pf-banner-grand-opening-b13)" transform="translate(1.5 2.5)"/><circle cx="723" cy="186" r="7" fill="url(#pf-banner-grand-opening-r14)"/><circle cx="723" cy="186" r="3.2" fill="#3a4049"/><circle cx="723.8" cy="187" r="2.1" fill="#000" opacity=".35"/>
+<circle cx="77" cy="426" r="7" fill="#000" opacity=".28" filter="url(#pf-banner-grand-opening-b13)" transform="translate(1.5 2.5)"/><circle cx="77" cy="426" r="7" fill="url(#pf-banner-grand-opening-r14)"/><circle cx="77" cy="426" r="3.2" fill="#3a4049"/><circle cx="77.8" cy="427" r="2.1" fill="#000" opacity=".35"/>
+<circle cx="723" cy="426" r="7" fill="#000" opacity=".28" filter="url(#pf-banner-grand-opening-b13)" transform="translate(1.5 2.5)"/><circle cx="723" cy="426" r="7" fill="url(#pf-banner-grand-opening-r14)"/><circle cx="723" cy="426" r="3.2" fill="#3a4049"/><circle cx="723.8" cy="427" r="2.1" fill="#000" opacity=".35"/>
+<path d="M77 182Q85 130 77 70" fill="none" stroke="#000" stroke-width="3" opacity=".22" transform="translate(3 4)" filter="url(#pf-banner-grand-opening-b8)"/>
+<path d="M77 182Q85 130 77 70" fill="none" stroke="#efe6d2" stroke-width="3" stroke-linecap="round"/>
+<circle cx="77" cy="70" r="5" fill="#000" opacity=".28" filter="url(#pf-banner-grand-opening-b13)" transform="translate(1.5 2.5)"/><circle cx="77" cy="70" r="5" fill="url(#pf-banner-grand-opening-r14)"/><circle cx="77" cy="70" r="2.3" fill="#3a4049"/><circle cx="77.8" cy="71" r="1.5" fill="#000" opacity=".35"/>
+<path d="M723 182Q731 130 723 70" fill="none" stroke="#000" stroke-width="3" opacity=".22" transform="translate(3 4)" filter="url(#pf-banner-grand-opening-b8)"/>
+<path d="M723 182Q731 130 723 70" fill="none" stroke="#efe6d2" stroke-width="3" stroke-linecap="round"/>
+<circle cx="723" cy="70" r="5" fill="#000" opacity=".28" filter="url(#pf-banner-grand-opening-b13)" transform="translate(1.5 2.5)"/><circle cx="723" cy="70" r="5" fill="url(#pf-banner-grand-opening-r14)"/><circle cx="723" cy="70" r="2.3" fill="#3a4049"/><circle cx="723.8" cy="71" r="1.5" fill="#000" opacity=".35"/>
+<rect width="800" height="600" fill="url(#pf-banner-grand-opening-r15)"/>
+<rect width="800" height="600" filter="url(#pf-banner-grand-opening-n16)" opacity="0.055" style="mix-blend-mode:multiply"/>
+</svg>

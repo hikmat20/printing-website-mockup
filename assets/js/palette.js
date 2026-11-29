@@ -4,7 +4,9 @@
    Dimuat di <head> (sinkron) tepat setelah platform.js, supaya:
    1. palet pilihan pengunjung (localStorage 'ps-palette:<template>') sudah terpasang sebelum halaman digambar -> tanpa kedip warna;
    2. gambar ilustrasi (assets/images-<set>-<palet>/) diganti sejak elemennya dibuat (MutationObserver), lalu mengikuti tiap pilihan baru.
-   Warna: sama dengan main.js applyTheme() (CSS variable di <html>); selebihnya diturunkan CSS lewat color-mix. */
+   Warna: sama dengan main.js applyTheme() (CSS variable di <html>); selebihnya diturunkan CSS lewat color-mix.
+   Gaya gambar (terpisah dari palet, berlaku di semua template, kunci localStorage 'ps-imgstyle'): "Ilustrasi" = set per palet
+   (assets/images-<set>-<palet>/), "Foto produk" = satu set bersama assets/images-foto/ (tools/foto.py; logo tidak ikut berganti). */
 (function () {
   'use strict';
   var ST = window.PS_STATIC, P = window.PLATFORM && ST && window.PLATFORM.templates[ST.template];
@@ -20,8 +22,20 @@
   var ids = P.palettes.map(function (p) { return p.id; });
   var SET_RE = new RegExp('assets/images-' + P.imageSet + '-(?:' + ids.join('|') + ')/', 'g');
   var current = window.PS_PALETTE_FOR(TPL);
+  var STYLE_KEY = 'ps-imgstyle', FOTO = 'assets/images-foto/';
+  var FOTO_ONLY = '(?=(?:services|portfolio|articles|general)/)';          /* logo tidak punya versi foto */
+  var SET_FOTO_RE = new RegExp('assets/images-' + P.imageSet + '-(?:' + ids.join('|') + ')/' + FOTO_ONLY, 'g');
+  var FOTO_BACK_RE = /assets\/images-foto\//g;
+  var style = 'ilustrasi';
+  try { if (localStorage.getItem(STYLE_KEY) === 'foto') style = 'foto'; } catch (e) {}
 
   function imgBase(p) { return 'assets/images-' + P.imageSet + '-' + p.id + '/'; }
+  /* ke mana gambar harus menunjuk sekarang: foto bersama, atau set palet terpilih */
+  function rewrite(v) {
+    var to = imgBase(current);
+    if (style === 'foto') return v.replace(SET_FOTO_RE, FOTO).replace(SET_RE, to);   /* sisa (logo) tetap mengikuti palet */
+    return v.replace(SET_RE, to).replace(FOTO_BACK_RE, to);
+  }
 
   /* ---------- warna ---------- */
   function applyColors(p) {
@@ -35,11 +49,10 @@
   var ATTRS = ['src', 'srcset', 'href', 'style', 'data-src', 'data-bg'];
   function fixNode(el) {
     if (!el || el.nodeType !== 1) return;
-    var to = imgBase(current);
     for (var i = 0; i < ATTRS.length; i++) {
       var v = el.getAttribute(ATTRS[i]);
-      if (v && v.indexOf('images-' + P.imageSet + '-') > -1) {
-        var n = v.replace(SET_RE, to);
+      if (v && (v.indexOf('images-' + P.imageSet + '-') > -1 || v.indexOf('images-foto/') > -1)) {
+        var n = rewrite(v);
         if (n !== v) el.setAttribute(ATTRS[i], n);
       }
     }
@@ -73,7 +86,17 @@
     document.dispatchEvent(new CustomEvent('ps:palette', { detail: { id: id, palette: found } }));
     refresh();
   }
-  window.PS_PALETTE = { list: P.palettes, current: function () { return current; }, set: select };
+  function setStyle(st) {
+    st = st === 'foto' ? 'foto' : 'ilustrasi';
+    try { localStorage.setItem(STYLE_KEY, st); } catch (e) {}
+    if (st === style) return;
+    style = st;
+    fixTree(root);
+    document.dispatchEvent(new CustomEvent('ps:imgstyle', { detail: { style: st } }));
+    refresh();
+  }
+  window.PS_PALETTE = { list: P.palettes, current: function () { return current; }, set: select,
+                        style: function () { return style; }, setStyle: setStyle };
 
   /* ---------- antarmuka ---------- */
   var btn, panel, list;
@@ -96,6 +119,9 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var cur = panel.querySelector('.pal-current'); if (cur) cur.textContent = current.name;
+    [].forEach.call(panel.querySelectorAll('.pal-st'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-st') === style ? 'true' : 'false');
+    });
   }
   function open() {
     panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); root.classList.add('pal-open');
@@ -116,7 +142,17 @@
     var h = el('p', 'pal-title'); h.textContent = 'Palet warna'; head.appendChild(h);
     var x = el('button', 'pal-x', { type: 'button', 'aria-label': 'Tutup pilihan palet' }); x.textContent = '×'; head.appendChild(x);
     panel.appendChild(head);
-    var sub = el('p', 'pal-sub'); sub.innerHTML = 'Sekarang: <b class="pal-current"></b>. Warna dan ilustrasi ikut berganti.'; panel.appendChild(sub);
+    var sub = el('p', 'pal-sub'); sub.innerHTML = 'Sekarang: <b class="pal-current"></b>. Warna dan gambar ikut berganti.'; panel.appendChild(sub);
+
+    var seg = el('div', 'pal-seg', { role: 'group', 'aria-label': 'Gaya gambar' });
+    var sl = el('p', 'pal-group'); sl.textContent = 'Gaya gambar'; panel.appendChild(sl);
+    [['ilustrasi', 'Ilustrasi', 'Mengikuti palet'], ['foto', 'Foto produk', 'Mockup studio']].forEach(function (o) {
+      var b = el('button', 'pal-st', { type: 'button', 'data-st': o[0], 'aria-pressed': 'false' });
+      var t1 = el('b'); t1.textContent = o[1]; b.appendChild(t1);
+      var t2 = el('small'); t2.textContent = o[2]; b.appendChild(t2);
+      seg.appendChild(b);
+    });
+    panel.appendChild(seg);
 
     list = el('div', 'pal-list');
     var groups = []; P.palettes.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
@@ -135,11 +171,12 @@
       list.appendChild(ul);
     });
     panel.appendChild(list);
-    var note = el('p', 'pal-note'); note.textContent = 'Pengalih ini hanya ada di demo. Pilihan tersimpan di peramban ini.'; panel.appendChild(note);
+    var note = el('p', 'pal-note'); note.textContent = 'Pengalih ini hanya ada di demo. Palet tersimpan per template, gaya gambar berlaku di semua template.'; panel.appendChild(note);
 
     document.body.appendChild(btn); document.body.appendChild(panel);
     btn.addEventListener('click', function () { panel.hidden ? open() : close(true); });
     x.addEventListener('click', function () { close(true); });
+    seg.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.pal-st'); if (b) setStyle(b.getAttribute('data-st')); });
     list.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.pal-opt'); if (b) select(b.getAttribute('data-id')); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(true); });
     document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) close(false); });
