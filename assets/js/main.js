@@ -334,6 +334,9 @@
 
   /* --- card/service ------------------------------------------------ */
   var isNew = function (s) { return Array.isArray(s.tags) && s.tags.indexOf('baru') > -1; };   /* service.tags: ['baru'] -> lencana "Baru" (tampil di template yang memunculkannya) dan tab "Baru" */
+  /* Template dapat memberi label teks pada tombol WhatsApp kartu (platform.js: templates.<id>.card.actionLabel); tanpa itu tombol berupa ikon saja. */
+  var CARD = (P.templates[S.template] && P.templates[S.template].card) || {};
+
   function serviceCard(s) {
     var cat = findBy(D.categories, 'slug', s.category);
     return '<article class="card-x service-card" data-name="' + esc(s.name.toLowerCase()) + '" data-category="' + esc(s.category) + '">' +
@@ -351,7 +354,9 @@
           ? '<button type="button" class="btn btn-brand btn-sm btn-icon" data-cart-add="' + esc(s.slug) + '" title="Tambah ke keranjang" aria-label="Tambahkan ' + esc(s.name) + ' ke keranjang">' + ico('shopping-cart') + '</button>'
         : S.modules.order === 'inquiry'
           ? '<button type="button" class="btn btn-brand btn-sm btn-icon" data-inq-add="' + esc(s.slug) + '" title="Tambah ke daftar tanya" aria-label="Tambahkan ' + esc(s.name) + ' ke daftar tanya">' + ico('plus') + '</button>'
-          : '<a class="btn btn-wa btn-sm btn-icon" data-wa data-wa-service="' + esc(s.slug) + '" aria-label="Tanya ' + esc(s.name) + ' lewat WhatsApp">' + WA_ICON + '</a>') +
+          : CARD.actionLabel
+            ? '<a class="btn btn-wa btn-sm" data-wa data-wa-service="' + esc(s.slug) + '" aria-label="' + esc(CARD.actionLabel) + ' ' + esc(s.name) + ' lewat WhatsApp">' + WA_ICON + ' ' + esc(CARD.actionLabel) + '</a>'
+            : '<a class="btn btn-wa btn-sm btn-icon" data-wa data-wa-service="' + esc(s.slug) + '" aria-label="Tanya ' + esc(s.name) + ' lewat WhatsApp">' + WA_ICON + '</a>') +
       '</div></div></article>';
   }
 

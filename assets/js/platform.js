@@ -112,7 +112,7 @@ window.PLATFORM = {
                bila tidak terpenuhi section dilewati diam-diam (bukan kesalahan tenant)
      variants[0] = varian default */
   sections: {
-    hero:         { locked: true,  variants: ['split', 'centered', 'dark', 'banner', 'fullbleed', 'tiles'] },     /* banner: slider spanduk dari tenant.banners; fullbleed: layar penuh dengan judul raksasa (Compro); tiles: teks di kiri, tiga ubin gambar di kanan (Etalase) */
+    hero:         { locked: true,  variants: ['split', 'centered', 'dark', 'banner', 'fullbleed', 'tiles', 'poster'] },     /* banner: slider spanduk dari tenant.banners; fullbleed: layar penuh dengan judul raksasa (Compro); tiles: teks di kiri, tiga ubin gambar di kanan (Etalase) */
     trust:        {                variants: ['bar', 'cards'] },
     categories:   { banded: true,  variants: ['grid', 'compact', 'mosaic', 'rows', 'circles'], anchor: 'kategori' },   /* mosaic: ubin bergambar, dua besar lalu kecil; circles: lingkaran bergambar sebaris (Etalase) */
     services:     { banded: true,  variants: ['grid', 'slider', 'tabs', 'rows'], anchor: 'layanan' },    /* tabs: Terlaris / Baru / Semua (service.tags) */
@@ -128,13 +128,16 @@ window.PLATFORM = {
     problems:     { banded: true,  variants: ['cards'],                anchor: 'solusi' },
     industries:   { banded: true,  variants: ['grid', 'compact'],      anchor: 'industri' },
     coverage:     { banded: true,  variants: ['split'],                anchor: 'jangkauan' },
-    promo:        { banded: true,  variants: ['tiles'],              anchor: 'promo' },        /* toko: kotak promo; data tenant.promos */
+    promo:        { banded: true,  variants: ['tiles', 'feature'],   anchor: 'promo' },        /* toko: kotak promo; data tenant.promos */
     inquiry:      { banded: true,  variants: ['band'],                 anchor: 'daftar-tanya', requires: { order: 'inquiry' } },
     /* Section template Grafika (data: tenant.banners, service.tags, tenant.articles) */
     catshow:      { banded: true,  variants: ['chips'],                anchor: 'jelajah' },       /* jelajahi per kategori: chip + banner samping + kartu produk */
     articles:     { banded: true,  variants: ['cards'],                anchor: 'artikel-terbaru' },   /* artikel terbaru (limit bawaan 3) */
     /* Section template Compro (data: tenant.stats) */
     stats:        {                variants: ['band'],                 anchor: 'angka' },         /* angka besar satu baris */
+    /* Section template Showroom (data: service.category, tenant.facilities, tenant.promos[].image/cta) */
+    catblocks:    { banded: true,  variants: ['blocks'],               anchor: 'katalog' },       /* katalog produk: satu blok per kategori (judul, tautan "Lihat semua", empat kartu); limit = kartu per blok */
+    facilities:   { banded: true,  variants: ['gallery'],              anchor: 'fasilitas' },     /* foto fasilitas produksi dengan keterangan */
     cta:          { locked: true,  variants: ['gradient', 'solid', 'card', 'strip'] }
   },
 
@@ -193,7 +196,8 @@ window.PLATFORM = {
     { package: 'shop',     template: 'toko',    title: 'Toko dengan keranjang',           audience: 'Digital printing yang ingin pelanggan memilih, memasukkan keranjang, lalu checkout.' },
     { package: 'shop',     template: 'grafika', title: 'Toko cetak ala marketplace',       audience: 'Percetakan dengan banyak produk: banner promo, kategori bergambar, pencarian, dan keranjang.' },
     { package: 'ecommerce', template: 'etalase', title: 'Toko online dengan ongkir dan bayar',  audience: 'Percetakan yang ingin pelanggan membayar langsung di website: laci keranjang, ongkir otomatis, VA, QRIS, e-wallet, dan lacak resi.' },
-    { package: 'profile',  template: 'compro',  title: 'Profil perusahaan editorial',      audience: 'Usaha yang ingin tampil seperti perusahaan: menu samping tetap, hero layar penuh, layanan sebagai daftar bernomor.' }
+    { package: 'profile',  template: 'compro',  title: 'Profil perusahaan editorial',      audience: 'Usaha yang ingin tampil seperti perusahaan: menu samping tetap, hero layar penuh, layanan sebagai daftar bernomor.' },
+    { package: 'showcase', template: 'showroom', title: 'Showroom produk cetak serba ada', audience: 'Percetakan dengan banyak jenis produk (cetak, souvenir, ATK, buku): katalog per kategori, kartu persegi, tombol Pesan WhatsApp di setiap produk.' }
   ],
 
   /* ---------- Template standar ----------
@@ -498,6 +502,42 @@ window.PLATFORM = {
         { id: 'testimonials', variant: 'slider' },
         { id: 'faq', variant: 'columns' },
         { id: 'cta', variant: 'card' }
+      ]
+    },
+    showroom: {
+      name: 'Showroom',
+      description: 'Katalog percetakan serba ada: hero poster satu ajakan WhatsApp, dua promo besar, katalog produk per kategori dengan kartu persegi dan tombol Pesan, foto fasilitas produksi, dan bilah bantuan.',
+      header: 'standard', cardStyle: 'outlined', buttonShape: 'rounded',
+      fonts: { heading: 'roboto', body: 'roboto' },
+      /* Sepuluh palet menurut jenis usaha (pengalih palet demo, assets/js/palette.js). Ilustrasi mengikuti palet: assets/images-showroom-<id>/ (tools/recolor.py). */
+      imageSet: 'showroom',
+      defaultPalette: 'biru-kuning',
+      palettes: [
+        window.PS_PALETTE_BUILD('biru-kuning', 'Biru & Kuning', 'Cetak serba ada', ['#1D5FBF', '#14459A', '#FFC21A', '#7D5600'], 'Percetakan umum, ATK, fotocopy'),
+        window.PS_PALETTE_BUILD('navy-oranye', 'Navy & Oranye', 'Cetak serba ada', ['#173B63', '#0F2B49', '#F28C28', '#9E4E0A'], 'Digital printing dan kantoran'),
+        window.PS_PALETTE_BUILD('merah-kuning', 'Merah & Kuning', 'Cetak serba ada', ['#B3261E', '#85150F', '#FFC21A', '#7D5600'], 'Promosi, spanduk, kemasan'),
+        window.PS_PALETTE_BUILD('hijau-oranye', 'Hijau & Oranye', 'Cetak serba ada', ['#0F6E3A', '#0A5028', '#FF8A1F', '#9A4E00'], 'Buku, sekolah, kemasan ramah lingkungan'),
+        window.PS_PALETTE_BUILD('magenta-kuning', 'Magenta & Kuning', 'Souvenir & kado', ['#A3185F', '#7A1047', '#FFC93C', '#7A5206'], 'Souvenir, merchandise, kado'),
+        window.PS_PALETTE_BUILD('ungu-oranye', 'Ungu & Oranye', 'Souvenir & kado', ['#4B2E9E', '#351F75', '#FF9A3D', '#9A4E00'], 'Komunitas, kreatif, acara'),
+        window.PS_PALETTE_BUILD('teal-koral', 'Teal & Koral', 'Souvenir & kado', ['#0F766E', '#0A5650', '#FF8A7A', '#B33A2B'], 'Kafe, kuliner, kemasan produk'),
+        window.PS_PALETTE_BUILD('slate-cyan', 'Slate & Cyan', 'Premium & korporat', ['#243B53', '#17283B', '#22B8E8', '#0B6485'], 'Perusahaan dan teknologi'),
+        window.PS_PALETTE_BUILD('hitam-emas', 'Hitam & Emas', 'Premium & korporat', ['#1F2328', '#12151A', '#D4A93A', '#7A5A08'], 'Cetak premium dan eksklusif'),
+        window.PS_PALETTE_BUILD('maroon-emas', 'Maroon & Emas', 'Premium & korporat', ['#8A1C2B', '#651320', '#E8B04B', '#7A5206'], 'Undangan, kampus, yayasan')
+      ],
+      /* Kartu layanan: tombol WhatsApp berlabel "Pesan" (bukan ikon saja) */
+      card: { actionLabel: 'Pesan' },
+      pages: { services: 'grid', blog: 'grid' },
+      home: [
+        { id: 'hero', variant: 'poster' },
+        { id: 'promo', variant: 'feature', limit: 2 },
+        { id: 'steps', variant: 'cards' },
+        { id: 'catblocks', variant: 'blocks', limit: 4 },
+        { id: 'clients', variant: 'strip' },
+        { id: 'facilities', variant: 'gallery' },
+        { id: 'testimonials', variant: 'slider' },
+        { id: 'faq', variant: 'columns' },
+        { id: 'location', variant: 'split' },
+        { id: 'cta', variant: 'strip' }
       ]
     }
   }

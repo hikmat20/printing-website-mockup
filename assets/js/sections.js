@@ -64,6 +64,7 @@
   /* ---------------------------------------------------------------- hero */
   R.hero = function (variant) {
     if (variant === 'fullbleed') return heroFullbleed();
+    if (variant === 'poster') return heroPoster();
     if (variant === 'banner') { var bh = bannerHero(); if (bh) return bh; variant = 'split'; }   /* banner kosong/tidak valid: kembali ke split */
     var h = T.hero, a = h.actions || {}, p1 = a.primary || {}, p2 = a.secondary || {};
     var copy = '<span class="hero-badge">' + ico('map-pin') + '<span>' + esc(h.eyebrow) + '</span></span>' +
@@ -110,6 +111,21 @@
       '<p class="hero-sub">' + esc(h.subheadline) + '</p><div class="hero-actions">' +
       '<a class="btn btn-brand btn-lg" href="' + url(p1.route || 'services') + '">' + ico(p1.icon || 'layout-grid') + ' ' + esc(p1.label) + '</a>' + second + '</div></div>' +
       '<div class="container"><ul class="hero-fb-points">' + (h.points || []).slice(0, 3).map(function (t, i) { return '<li><span aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span>' + esc(t) + '</li>'; }).join('') + '</ul></div></section>';
+  }
+
+  /* Hero poster (template Showroom): spanduk lebar bergambar, satu judul, satu ajakan WhatsApp, tautan kedua berupa teks,
+     dan deret poin singkat. Gambar = tenant.hero.image (dekoratif). Paket Company Profile: ajakan mengarah ke halaman Kontak. */
+  function heroPoster() {
+    var h = T.hero, a = h.actions || {}, p1 = a.primary || {}, p2 = a.secondary || {};
+    var contact = PS.modules.order === 'contact';
+    var main = contact
+      ? '<a class="btn btn-brand btn-lg" href="' + url('contact') + '">' + ico('message-square') + ' ' + esc(p2.label || 'Hubungi Kami') + '</a>'
+      : '<a class="btn btn-wa btn-lg" data-wa data-wa-msg="' + esc(p2.message || PS.msgDefault()) + '">' + WA + ' ' + esc(p2.label || 'Pesan via WhatsApp') + '</a>';
+    return '<section class="hero hero--poster" aria-labelledby="hero-title"><div class="poster-art" aria-hidden="true"><img src="' + esc(h.image) + '" alt="" width="800" height="640" fetchpriority="high"></div>' +
+      '<div class="container"><div class="poster-copy"><span class="hero-kicker">' + esc(h.eyebrow) + '</span><h1 id="hero-title">' + esc(h.headline) + '</h1>' +
+      '<p class="hero-sub">' + esc(h.subheadline) + '</p><div class="hero-actions">' + main +
+      '<a class="poster-link" href="' + url(p1.route || 'services') + '">' + esc(p1.label || 'Lihat Layanan') + ' ' + ico('arrow-right') + '</a></div>' +
+      '<ul class="poster-points">' + (h.points || []).slice(0, 3).map(function (t) { return '<li>' + ico('circle-check') + '<span>' + esc(t) + '</span></li>'; }).join('') + '</ul></div></div></section>';
   }
 
   /* Angka besar satu baris (data: tenant.stats); tanpa data section dilewati */
@@ -303,10 +319,53 @@
   R.promo = function (variant, o) {
     var list = arr(D.promos).filter(function (p) { return typeof p.title === 'string' && p.title && typeof p.route === 'string' && D.routes[p.route]; });
     if (!list.length) return missing('promos');
+    if (variant === 'feature') return promoFeature(list, o);
     return wrap('promo', head('promo') + '<div class="row g-3 g-lg-4 promo-tiles">' + cols(list, 'col-12 col-md-4', function (p) {
       return '<a class="promo-tile" href="' + esc(url(p.route, p.slug)) + '"><span class="ico">' + ico(p.icon || 'tag', 'i-lg') + '</span><span class="promo-body">' +
         (p.badge ? '<span class="promo-badge">' + esc(p.badge) + '</span>' : '') + '<strong>' + esc(p.title) + '</strong>' + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</span>' + ico('arrow-right', 'promo-go') + '</a>';
     }) + '</div>', o);
+  };
+
+  /* Promo besar (template Showroom): kartu bergambar dengan label, judul, uraian, dan satu tombol (limit bawaan 2).
+     Gambar: promo.image, atau gambar layanan yang dituju (promo.slug), atau gambar layanan pertama kategori. Tanpa gambar, kartu tampil tanpa foto. */
+  function promoImage(p) {
+    if (p.image) return { src: p.image, alt: p.imageAlt || '' };
+    var svc = p.route === 'service' ? D.services.filter(function (s) { return s.slug === p.slug; })[0]
+      : p.route === 'category' ? D.services.filter(function (s) { return s.category === p.slug; })[0] : null;
+    return svc && svc.image ? { src: svc.image, alt: svc.imageAlt || '' } : null;
+  }
+  function promoFeature(list, o) {
+    var cards = list.slice(0, o.limit || 2).map(function (p) {
+      var im = promoImage(p), go = url(p.route, p.slug), label = p.cta || 'Selengkapnya';
+      return '<article class="promo-feat">' + (im ? '<div class="promo-feat-media"><img src="' + esc(im.src) + '" alt="' + esc(im.alt) + '" width="800" height="600" loading="lazy"></div>' : '') +
+        '<div class="promo-feat-body">' + (p.badge ? '<span class="promo-badge">' + esc(p.badge) + '</span>' : '') +
+        '<h3>' + esc(p.title) + '</h3>' + (p.text ? '<p>' + esc(p.text) + '</p>' : '') +
+        '<a class="btn btn-brand" href="' + esc(go) + '" aria-label="' + esc(label + ': ' + p.title) + '">' + esc(label) + ' ' + ico('arrow-right') + '</a></div></article>';
+    });
+    return wrap('promo', head('promo') + '<div class="row g-3 g-lg-4">' + cols(cards, 'col-12 col-md-6', function (h) { return h; }) + '</div>', o);
+  }
+
+  /* Katalog per kategori (template Showroom): satu blok per kategori yang punya layanan: judul tertaut, "Lihat semua", kartu layanan.
+     limit = jumlah kartu per blok (bawaan 4). Judul section = h2, judul tiap blok = h3. */
+  R.catblocks = function (variant, o) {
+    var x = tx('catblocks'), per = o.limit || 4;
+    var blocks = D.categories.map(function (c) { return { c: c, list: D.services.filter(function (s) { return s.category === c.slug; }) }; }).filter(function (e) { return e.list.length; });
+    if (!blocks.length) return missing('catblocks');
+    return wrap('catblocks', head('catblocks') + blocks.map(function (e) {
+      var more = (x.more || 'Lihat semua') + ' ' + e.c.name;
+      return '<div class="cat-block"><div class="cat-block-head"><h3><a href="' + esc(url('category', e.c.slug)) + '">' + esc(e.c.name) + '</a></h3>' +
+        '<a class="link-arrow" href="' + esc(url('category', e.c.slug)) + '">' + esc(more) + ' ' + ico('arrow-right') + '</a></div>' +
+        '<div class="row g-3 g-lg-4">' + cols(e.list.slice(0, per), 'col-6 col-md-4 col-lg-3', C.serviceCard) + '</div></div>';
+    }).join(''), o);
+  };
+
+  /* Fasilitas produksi (template Showroom): foto mesin dan ruang kerja dengan keterangan (data: tenant.facilities = [{ image, imageAlt, title }]). */
+  R.facilities = function (variant, o) {
+    var list = arr(D.facilities).filter(function (f) { return typeof f.image === 'string' && f.image && typeof f.title === 'string' && f.title; });
+    if (!list.length) return missing('facilities');
+    return wrap('facilities', head('facilities') + '<ul class="facility-grid">' + list.map(function (f, i) {
+      return '<li class="facility' + (i === 0 ? ' is-wide' : '') + '"><figure><img src="' + esc(f.image) + '" alt="' + esc(f.imageAlt || f.title) + '" width="800" height="600" loading="lazy"><figcaption>' + esc(f.title) + '</figcaption></figure></li>';
+    }).join('') + '</ul>', o);
   };
 
   R.coverage = function (variant, o) {

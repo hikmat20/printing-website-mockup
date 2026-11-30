@@ -10,7 +10,7 @@ Laravel **tidak** dipakai di repo ini. Untuk klien sungguhan, Laravel dibangun k
 
 ```
 index.html          Galeri pilihan template (dihasilkan tools/gallery.py)
-classic/ modern/ bold/ katalog/ toko/ grafika/ compro/ etalase/
+classic/ modern/ bold/ katalog/ toko/ grafika/ compro/ etalase/ showroom/
                     Satu folder per template: HTML statis, semua fitur paketnya bisa dicoba
 assets/             Gambar, font, Bootstrap, Lucide, CSS, dan JS interaksi (dipakai bersama)
 tools/              Pembuat folder template (bake.py), pembuat galeri (gallery.py), cangkang halaman (shells/)
@@ -29,6 +29,7 @@ docs/               engine-reference.md: referensi mesin render (sebagian usang)
 | `grafika` Grafika | Marketplace cetak, produk bertab, konfigurator opsi berharga | Semi e-commerce |
 | `compro` Compro | Profil perusahaan editorial, menu samping tetap | Company Profile |
 | `etalase` Etalase | Butik online: laci keranjang, ongkir, pembayaran, lacak resi | Full E-commerce |
+| `showroom` Showroom | Katalog serba ada: hero poster, promo besar, produk per kategori dengan tombol Pesan, foto fasilitas | Showcase + WhatsApp |
 
 Paket menentukan halaman dan fitur: Profile (tanpa harga), Showcase (harga + pesan WhatsApp), Katalog (daftar tanya
 jadi satu pesan WhatsApp), Semi e-commerce (keranjang, checkout, status pesanan), Full E-commerce (ongkos kirim per
@@ -37,6 +38,21 @@ kurir, VA/QRIS/e-wallet dengan hitung mundur, mode demo, status sampai nomor res
 Tiap folder berisi: beranda, layanan, satu halaman per layanan (`layanan-<slug>.html`), harga (kecuali Profile),
 portofolio, tentang, blog, satu halaman per artikel (`artikel-<slug>.html`), kontak, FAQ; plus `keranjang.html`,
 `status-pesanan.html` (paket keranjang) dan `checkout.html` (Full E-commerce).
+
+## Palet warna dan gaya gambar (hanya demo)
+
+Setiap template punya tombol **Palet** di tepi kanan layar: 10 palet warna per template (`templates.<id>.palettes` di
+`platform.js`), dikelompokkan menurut jenis usaha. Pilihan tersimpan per template di `localStorage`
+(`ps-palette:<template>`). Ilustrasi ikut berganti: tiap palet punya salinan gambar `assets/images-<set>-<palet>/`
+yang dibuat otomatis dari `assets/images/` oleh `python3 tools/recolor.py [template]` (jalankan lagi setelah
+menambah atau mengubah gambar, lalu bake ulang).
+
+Panel yang sama punya grup **Gaya gambar**: *Ilustrasi* (mengikuti palet) atau *Foto produk*. Foto produk adalah set
+mockup studio bergaya foto (kantong kertas, kotak kemasan, buku, kartu nama, banner, dan lain-lain) di
+`assets/images-foto/`, dibuat oleh `python3 tools/foto.py` dengan nama berkas sama seperti `assets/images/`. Set ini
+bebas palet dan berlaku di semua template; pilihannya tersimpan global (`ps-imgstyle`) dan logo tetap mengikuti
+palet. Gambar foto adalah gambar SVG buatan skrip, **bukan foto sungguhan**; ganti dengan foto klien di produksi.
+Tombol palet dan gaya gambar hanya ada di demo dan tidak dibawa ke Laravel.
 
 ## Perilaku demo
 
@@ -59,9 +75,10 @@ Folder template **dihasilkan**; jangan diedit tangan. Ubah sumbernya, lalu bake 
 | Susunan beranda, header, paket per template | `assets/js/platform.js` (`templates`, `packages`) |
 | Perilaku halaman dan section | `assets/js/pages.js`, `sections.js`, `main.js`, `shop.js`, `checkout.js`, `inquiry.js` |
 | Pemetaan template -> paket | `TEMPLATES` di `tools/bake.py` dan `tools/gallery.py` |
+| Gambar ilustrasi, foto produk | `assets/images/` (tangan), `python3 tools/foto.py`, lalu `python3 tools/recolor.py` |
 
 ```
-python3 tools/bake.py            # semua template (atau: python3 tools/bake.py etalase)
+python3 tools/bake.py            # semua template (atau: python3 tools/bake.py showroom)
 python3 tools/gallery.py         # galeri root + tangkapan layar
 ```
 
