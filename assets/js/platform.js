@@ -101,7 +101,7 @@ window.PLATFORM = {
   },
 
   /* ---------- Opsi komponen global ---------- */
-  headers:      ['standard', 'topbar', 'megamenu', 'store', 'market', 'rail', 'boutique'],   // varian header (megamenu: panel lebar per kategori; store: pencarian + keranjang, menu di baris kedua; market: seperti store tanpa baris promo, tombol Kategori, menu berikon, total keranjang, dan strip kepercayaan di footer; rail: bilah samping tetap (Compro); boutique: merek di tengah, pencarian di kiri, keranjang di kanan yang membuka laci keranjang (Etalase))
+  headers:      ['standard', 'topbar', 'megamenu', 'store', 'market', 'rail', 'boutique'],   // varian header (megamenu: panel lebar per kategori; store: pencarian + keranjang, menu di baris kedua; market: dua baris seperti toko cetak besar: merek, pencarian pil, tombol Masuk, keranjang dengan total berjalan; baris kedua tombol Kategori yang membuka panel ubin bergambar (3 layanan + "Lihat semua" per kategori) dan menu berikon; dipakai Grafika, Toko, Etalase; rail: bilah samping tetap (Compro); boutique: merek di tengah, keranjang membuka laci (belum dipakai template; laci kini dipilih lewat templates.<id>.cartDrawer)
   cardStyles:   ['elevated', 'outlined', 'flat'],     // gaya kartu
   buttonShapes: ['rounded', 'pill', 'square'],        // bentuk tombol
 
@@ -368,8 +368,8 @@ window.PLATFORM = {
     },
     toko: {
       name: 'Toko',
-      description: 'Etalase toko online: pencarian dan keranjang di header, kotak promo, produk terlaris dengan harga menonjol.',
-      header: 'store', cardStyle: 'elevated', buttonShape: 'rounded',
+      description: 'Etalase toko online: header dua baris (pencarian lebar, Masuk, keranjang dengan total, tombol Kategori berpanel gambar), kotak promo, produk terlaris dengan harga menonjol.',
+      header: 'market', cardStyle: 'elevated', buttonShape: 'rounded',
       fonts: { heading: 'poppins', body: 'inter' },
       /* Delapan palet menurut segmen klien (pengalih palet demo, assets/js/palette.js). Ilustrasi mengikuti palet: assets/images-toko-<id>/ (tools/recolor.py). */
       imageSet: 'toko',
@@ -402,8 +402,8 @@ window.PLATFORM = {
     },
     grafika: {
       name: 'Grafika',
-      description: 'Marketplace cetak: banner promo bergeser, kategori bergambar, produk bertab, pencarian pil dan total keranjang di header.',
-      header: 'market', cardStyle: 'elevated', buttonShape: 'pill',
+      description: 'Marketplace cetak: banner promo bergeser, kategori bergambar, produk bertab, header dua baris (pencarian pil, Masuk, total keranjang, tombol Kategori berpanel gambar) dan strip kepercayaan di footer.',
+      header: 'market', trustStrip: true, cardStyle: 'elevated', buttonShape: 'pill',
       fonts: { heading: 'montserrat', body: 'inter' },
       /* Sepuluh palet yang bisa dicoba di demo lewat pengalih palet (assets/js/palette.js). Ilustrasi mengikuti palet:
          assets/images-grafika-<id>/ (tools/recolor.py). Laravel: palet = warna di settings; pengalih ini hanya demo. */
@@ -472,8 +472,8 @@ window.PLATFORM = {
     },
     etalase: {
       name: 'Etalase',
-      description: 'Butik online: merek di tengah, laci keranjang geser, hero berubin, kategori bulat bergambar, galeri produk dengan kotak beli menempel, dan checkout fokus.',
-      header: 'boutique', cardStyle: 'outlined', buttonShape: 'pill',
+      description: 'Butik online: header dua baris (pencarian lebar, Masuk, keranjang yang membuka laci geser, tombol Kategori berpanel gambar), hero berubin, kategori bulat bergambar, galeri produk dengan kotak beli menempel, dan checkout fokus.',
+      header: 'market', cartDrawer: true, cardStyle: 'outlined', buttonShape: 'pill',
       fonts: { heading: 'work-sans', body: 'nunito' },
       /* Delapan palet menurut segmen klien (pengalih palet demo, assets/js/palette.js). Ilustrasi mengikuti palet: assets/images-etalase-<id>/ (tools/recolor.py). */
       imageSet: 'etalase',

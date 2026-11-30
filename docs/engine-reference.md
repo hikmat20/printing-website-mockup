@@ -129,9 +129,9 @@ Template = **skin visual** (`templates/<id>.css`) + **susunan beranda bawaan** (
 | `modern` | Lapang, sudut membulat, bayangan lembut, slider | standard | elevated | pill | Poppins / Inter |
 | `bold` | Tegas, kontras tinggi, bayangan keras, huruf kapital | topbar | outlined | square | Montserrat / Open Sans |
 | `katalog` | Katalog B2B: padat informasi, mega menu per kategori, filter di samping, section klien/solusi/industri/jangkauan | megamenu | outlined | square | DM Sans / Inter |
-| `toko` | Etalase online (referensi anugerahprint.com): bilah promo, kotak cari + keranjang di header, ubin promo, kartu produk dengan tombol keranjang | store | elevated | rounded | Poppins / Inter |
+| `toko` | Etalase online (referensi anugerahprint.com): header dua baris (pencarian, Masuk, keranjang, Kategori berpanel gambar), ubin promo, kartu produk dengan tombol keranjang | market | elevated | rounded | Poppins / Inter |
 | `compro` | Profil perusahaan editorial (paket Company Profile): menu samping tetap, hero layar penuh, angka besar, layanan sebagai daftar bernomor, tanpa kartu/bayangan | rail | flat | square | Raleway / Source Sans 3 |
-| `etalase` | Butik online (paket Full E-commerce): merek di tengah, keranjang membuka laci geser, hero berubin, kategori bulat bergambar, galeri produk + kotak beli, checkout fokus | boutique | outlined | pill | Work Sans / Nunito |
+| `etalase` | Butik online (paket Full E-commerce): header dua baris dengan keranjang yang membuka laci geser, hero berubin, kategori bulat bergambar, galeri produk + kotak beli, checkout fokus | market | outlined | pill | Work Sans / Nunito |
 | `grafika` | Marketplace cetak (referensi primagraphia.co.id): banner promo bergeser, mosaik kategori bergambar, produk bertab (Terlaris / Baru / Semua), jelajah per kategori, deret merek berjalan, artikel terbaru; header dua baris dengan pencarian pil dan total keranjang | market | elevated | pill | Montserrat / Inter |
 | `showroom` | Katalog percetakan serba ada (referensi gadangprinting.com): hero poster dengan satu ajakan WhatsApp, dua promo besar, produk per kategori dengan kartu persegi dan tombol Pesan, foto fasilitas produksi, bilah bantuan | standard | outlined | rounded | Roboto / Roboto |
 
@@ -245,7 +245,7 @@ membuat `orders` + `order_items` dengan kode unik, lalu mengarahkan ke WhatsApp 
 
 ### Header `store`, section `promo`, pencarian
 
-- Header `store` (bawaan template Toko, bisa dipilih lewat `?header=store`): baris promo (`tenant.promoBar`, bisa per paket
+- Header `store` (tidak lagi dipakai template mana pun sejak Toko pindah ke `market`; masih bisa dipilih lewat `?header=store`): baris promo (`tenant.promoBar`, bisa per paket
   lewat `packageText.<paket>.tenant`), logo, kotak cari (kirim `?q=` ke halaman Layanan yang mengisi kolom pencarian),
   keranjang (hanya bila paket punya keranjang), dan menu pada baris sendiri (desktop). Di mobile menu masuk ke menu hamburger.
 - Section `promo` (varian `tiles`): ubin pintasan dari `tenant.promos` `[{ icon, title, text, badge?, route, slug? }]`.
@@ -262,11 +262,20 @@ membuat `orders` + `order_items` dengan kode unik, lalu mengarahkan ke WhatsApp 
 
 ### Template Grafika: header `market` dan section baru (Gelombang E)
 
-- Header `market` (bawaan template Grafika, `?header=market`): seperti `store` tanpa baris promo. Baris atas: logo, pencarian
-  berbentuk pil (tombol panah), keranjang dengan **total berjalan** (`[data-cart-total]`, diisi `shop.js`, hanya bila paket
-  punya keranjang), dan Chat Admin. Baris bawah: tombol **Kategori** (dropdown kategori) lalu menu berikon
-  (`PLATFORM.nav[].icon`); menu Layanan menjadi tautan "Semua Produk" (`nav[].marketLabel`). **Strip kepercayaan di footer**
-  (`tenant.trust`) ikut aktif bersama header ini; di Laravel jadikan partial footer yang dipanggil bila `header === 'market'`.
+- Header `market` (bawaan Grafika, Toko, dan Etalase; `?header=market`), mengikuti susunan toko cetak besar. **Baris atas:** logo, pencarian
+  berbentuk pil (ikon di kiri, tombol panah bulat di kanan; kirim `?q=` ke halaman Layanan), tombol **Masuk**, dan keranjang berupa ikon
+  dengan lencana jumlah (selalu tampil, juga saat 0), label kecil, dan **total berjalan** (`[data-cart-total]`, diisi `shop.js`).
+  Tombol WhatsApp tidak ada di header ini bila paket punya keranjang (WhatsApp ada di tombol mengambang, CTA beranda, dan menu HP);
+  pada paket tanpa keranjang header memakai tombol ajakan seperti biasa. **Baris bawah:** tombol **Kategori** yang membuka panel ubin
+  (`.tile-panel`, dibuka dengan hover atau klik, Esc menutup): satu ubin per kategori (gambar = gambar layanan pertama kategori, dekoratif),
+  judul kategori, tiga layanan, dan tautan "Lihat semua" ke `/layanan/kategori/{slug}`; jumlah kolom mengikuti banyaknya kategori
+  (maks. 5) dan panel digulir bila lebih tinggi dari layar. Lalu menu berikon (`PLATFORM.nav[].icon`); menu Layanan menjadi tautan
+  "Semua Produk" (`nav[].marketLabel`). Di HP: merek, keranjang (lingkaran), dan menu; pencarian di baris kedua; Masuk pindah ke menu HP.
+- **Masuk:** akun pelanggan hanya ada di Laravel, jadi di demo tombol hanya menampilkan catatan singkat (`initLogin` di `main.js`).
+  Di Laravel: tautan ke halaman login, atau menu akun bila sudah masuk. Tombol hanya dirender untuk paket dengan keranjang.
+- **Strip kepercayaan di footer** (`tenant.trust`) kini mengikuti bendera template `templates.<id>.trustStrip` (hanya Grafika), bukan lagi header `market`.
+  Di Laravel jadikan partial footer yang dipanggil bila bendera itu aktif.
+- **Laci keranjang** mengikuti bendera `templates.<id>.cartDrawer` (hanya Etalase), bukan lagi header `boutique`.
 - Hero `banner`: slider dari `tenant.banners` `[{ eyebrow?, title, text?, image, imageAlt, cta: { label, route, slug? } }]`
   (satu `<h1>` tersembunyi dari `hero.headline`, tombol sebelumnya/berikutnya + titik). Banner tidak valid dilewati; tanpa
   banner hero kembali ke `split` dengan `console.warn`. Teks banner jangan memuat harga (aman untuk paket Company Profile).
@@ -319,13 +328,13 @@ Satu-satunya template dengan **kerangka** berbeda, bukan hanya kulit. `?template
 - Halaman `/layanan` varian `rows` (bawaan Compro): filter kategori dan pencarian sama dengan varian lain; tanpa kotak urut. Pemesanan tetap di halaman detail.
 - Laravel: `rail` = satu layout Blade (`layouts/rail.blade.php`) yang dipilih dari `site.header`; `serviceRow` = komponen `<x-service-row>`.
 
-### Template Etalase: header `boutique`, laci keranjang, galeri, checkout fokus (Gelombang I)
+### Template Etalase: header `market` dengan laci keranjang, galeri, checkout fokus (Gelombang I)
 
 Template untuk paket Full E-commerce (`?package=ecommerce&template=etalase`; preset di `demo.html`), tetapi bisa dipasang di paket apa pun.
 
-- Header `boutique` (`?header=boutique`): baris promo, lalu pencarian di kiri, merek di tengah, keranjang (dengan total berjalan) + ajakan WhatsApp di kanan, menu satu baris
-  di tengah di bawahnya. Di HP: merek + keranjang + menu, lalu pencarian di baris kedua.
-- **Laci keranjang** (`shop.js`, hanya header `boutique` di halaman selain `/keranjang` dan `/checkout`): tombol keranjang (header atau menu HP) dan tombol "Tambah ke Keranjang"
+- Header Etalase kini `market` (lihat bagian Grafika di atas) dengan `cartDrawer: true`. Header `boutique` lama (baris promo, pencarian di kiri, merek di tengah,
+  keranjang + ajakan WhatsApp di kanan, menu satu baris di tengah; `?header=boutique`) masih ada di kode tetapi tidak dipakai template mana pun.
+- **Laci keranjang** (`shop.js`, hanya template dengan `cartDrawer` di halaman selain `/keranjang` dan `/checkout`): tombol keranjang (header atau menu HP) dan tombol "Tambah ke Keranjang"
   membuka panel geser: baris keranjang dengan +/−/hapus, subtotal, lalu "Lanjut ke checkout" (paket checkout di website) atau "Lihat keranjang & pesan" (paket Semi e-commerce).
   Dialog modal: fokus terjebak di dalam, Esc/klik latar menutup, fokus kembali ke pemicu, `prefers-reduced-motion` dihormati. Tanpa JS tombol tetap tautan ke `/keranjang`.
   Teks bisa ditimpa lewat `pageText.drawer` (`title`, `close`, `subtotal`, `note`, `noteManual`, `view`, `checkout`, `order`).
@@ -334,7 +343,7 @@ Template untuk paket Full E-commerce (`?package=ecommerce&template=etalase`; pre
   `service.gallery = [{ image, alt }]` (maks. 4; tanpa itu hanya satu gambar tanpa miniatur). Paket checkout di website menambah dua catatan ongkir/bayar (`pageText.service.shipNote`, `payNote`).
 - Halaman `checkout` punya varian baru `site.pages.checkout.variant`: `standard` | `focus`. `focus` (bawaan Etalase; hanya berlaku bila paket punya checkout di website) meringkas header
   (merek, "Pembayaran aman", kembali ke keranjang) dan footer (hak cipta + bantuan), menyembunyikan breadcrumb, dan menandai `<html data-checkout="focus">`.
-- Laravel: header = layout `layouts/boutique` dipilih dari `site.header`; laci = `<x-cart.drawer>` (Livewire/Alpine) membaca keranjang sesi yang sama; `focus` = layout `layouts/checkout-focus`.
+- Laravel: header = layout `layouts/market` dipilih dari `site.header`; laci = `<x-cart.drawer>` (Livewire/Alpine) membaca keranjang sesi yang sama; `focus` = layout `layouts/checkout-focus`.
 
 ### Template Showroom: hero poster, promo besar, katalog per kategori, fasilitas
 

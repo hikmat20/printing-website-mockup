@@ -370,22 +370,84 @@ html:is([data-header="store"], [data-header="market"]) .inq-head, html:is([data-
 @media (prefers-reduced-motion: reduce) { .promo-tile { transition: none; } }
 
 /* 17. Header "market" + section template Grafika ----------------------------- */
-/* market = store tanpa baris promo: pencarian pil dengan tombol panah, total keranjang berjalan,
-   baris menu berikon dengan tombol "Kategori". Strip kepercayaan di footer (main.js) mengikuti header ini. */
+/* market = header dua baris seperti toko cetak besar, dipakai Grafika, Toko, dan Etalase.
+   Baris 1 (layar lebar): merek, pencarian pil (ikon + tombol panah), tombol Masuk, keranjang dengan total berjalan.
+   Baris 2: tombol "Kategori" yang membuka panel ubin bergambar (tile-panel), lalu menu berikon.
+   HP: baris 1 = merek + keranjang (lingkaran) + menu, pencarian di bawahnya; Masuk pindah ke menu HP.
+   Strip kepercayaan di footer hanya untuk template dengan templates.<id>.trustStrip (main.js). */
 html[data-header="market"] { --header-stack: calc(var(--header-h) + 58px); }
-@media (min-width: 992px) { html[data-header="market"] { --header-stack: calc(var(--header-h) + 52px); } }
-.store-search--market .form-control { padding-left: 1.15rem; padding-right: 3.1rem; border-radius: 999px; background: var(--c-surface); }
-.store-search--market .btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+@media (min-width: 992px) { html[data-header="market"] { --header-h: 80px; --header-stack: calc(80px + 59px); } }
+
+/* Pencarian pil: ikon di kiri, tombol panah bulat di kanan */
+.store-search--market .form-control { height: 46px; min-height: 46px; padding-left: 2.75rem; padding-right: 3.4rem; border: 1px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--c-primary) 6%, #fff); }
+.store-search--market .form-control:focus { background: var(--c-card); border-color: var(--c-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 18%, transparent); }
+.store-search--market > .i { left: 1rem; }
+.store-search--market .btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+@media (min-width: 992px) {
+  .market-inner { gap: 1.25rem; }
+  .market-inner .store-search { max-width: none; margin-inline: 0; }
+  .store-search--market .form-control { height: 52px; min-height: 52px; }
+  .store-search--market .btn { width: 42px; height: 42px; }
+}
+
+/* Masuk */
+.site-header .header-login { display: none; align-items: center; gap: .5rem; flex: none; height: 46px; padding: 0 1.15rem; border: 2px solid color-mix(in srgb, var(--c-primary) 26%, #fff); border-radius: 999px; background: var(--c-card); color: var(--c-primary); font-weight: 700; font-size: .9375rem; white-space: nowrap; }
+.site-header .header-login:hover { background: var(--c-primary-light); border-color: var(--c-primary); color: var(--c-primary); }
+.header-login .i { width: 1.2em; height: 1.2em; }
+@media (min-width: 992px) { .site-header .header-login { display: inline-flex; height: 52px; padding: 0 1.4rem; } }
+.mobile-menu-foot .header-login { display: inline-flex; justify-content: center; }
+
+/* Keranjang: lingkaran di HP, ikon polos + label + total di layar lebar */
+.header-cart--market { display: inline-flex; align-items: center; gap: .65rem; flex: none; color: var(--c-text); }
+.header-cart--market:hover { color: var(--c-text); }
+.hc-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid var(--c-border); border-radius: 50%; background: var(--c-card); color: var(--c-primary); }
+.hc-ico .i { width: 1.4rem; height: 1.4rem; }
+.hc-ico .inq-count { position: absolute; top: -5px; right: -5px; min-width: 1.2rem; height: 1.2rem; font-size: .6875rem; box-shadow: 0 0 0 2px var(--c-card); }
+.hc-text { display: none; flex-direction: column; line-height: 1.2; }
+.hc-text small { font-size: .8125rem; font-weight: 500; color: var(--c-muted); }
+.hc-text strong { font-size: 1rem; font-weight: 700; color: var(--c-text); white-space: nowrap; }
+@media (min-width: 768px) { .hc-text { display: flex; } }
+@media (min-width: 992px) { .hc-ico { width: 40px; height: 40px; border-color: transparent; background: none; } .header-cart--market:hover .hc-ico { background: var(--c-primary-light); } }
 .cart-sum { display: none; font-weight: 700; font-size: .8125rem; white-space: nowrap; }
 @media (min-width: 768px) { .cart-sum { display: inline; } }
+
+/* Baris menu */
 .market-nav { background: var(--c-card); }
-.market-nav .nav-desktop ul { min-height: 52px; gap: .35rem; }
-.market-nav .nav-link-item, .market-nav .nav-toggle { border-radius: 999px; padding: .5rem .95rem; }
+.market-nav .container { position: relative; }
+.market-nav .nav-desktop ul { min-height: 58px; gap: .25rem; }
+.market-nav .nav-link-item, .market-nav .nav-toggle { border-radius: 999px; padding: .55rem 1rem; gap: .5rem; font-size: 1rem; }
 .market-nav .nav-link-item.is-active, .market-nav .nav-toggle.is-active { box-shadow: none; border-radius: 999px; background: var(--c-primary-light); color: var(--c-primary); }
-.nav-ico { width: 1.1em; height: 1.1em; color: var(--c-accent-dark); }
-.nav-kategori > .nav-toggle { background: var(--c-primary); color: var(--c-on-dark); margin-right: .5rem; }
-.nav-kategori > .nav-toggle:hover, .nav-kategori.is-open > .nav-toggle { background: var(--c-primary-dark); color: var(--c-on-dark); }
-.nav-kategori .nav-ico { color: var(--c-on-dark); }
+.market-nav .nav-link-item, .market-nav .nav-toggle { white-space: nowrap; }
+@media (min-width: 992px) and (max-width: 1199px) {   /* layar sempit: menu dirapatkan supaya satu baris */
+  .market-nav .nav-desktop ul { gap: .1rem; }
+  .market-nav .nav-link-item, .market-nav .nav-toggle { padding-inline: .7rem; font-size: .9375rem; gap: .4rem; }
+  .market-nav .nav-kategori { margin-right: .25rem; padding-right: .5rem; }
+}
+.nav-ico { width: 1.2em; height: 1.2em; color: currentColor; }
+.market-nav .nav-kategori { margin-right: .5rem; padding-right: .75rem; background: linear-gradient(var(--c-border), var(--c-border)) right center / 1px 55% no-repeat; }
+.site-header .market-nav .nav-kategori > .nav-toggle { background: var(--c-primary); color: var(--c-on-dark); padding-inline: 1.15rem; font-weight: 700; }
+.site-header .market-nav .nav-kategori > .nav-toggle:hover, .site-header .market-nav .nav-kategori.is-open > .nav-toggle { background: var(--c-primary-dark); color: var(--c-on-dark); }
+.nav-kategori .nav-ico, .nav-kategori.is-open > .nav-toggle .nav-ico { color: var(--c-on-dark); transform: none; }
+
+/* Panel Kategori: ubin gambar per kategori, tiga layanan, "Lihat semua". Lebar mengikuti jumlah kolom, maksimal selebar kontainer; digulir bila lebih tinggi dari layar. */
+.has-tiles { position: static; }
+.tile-panel { left: 1rem; top: calc(100% + 2px); min-width: 0; width: max-content; max-width: calc(100% - 2rem); padding: 1.35rem 1.5rem 1.5rem; border-radius: 20px; max-height: calc(100vh - var(--header-stack) - 1rem); overflow-y: auto; overscroll-behavior: contain; }
+.tile-panel::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; height: 18px; }   /* jembatan hover antara tombol dan panel */
+.tile-grid { display: grid; grid-template-columns: repeat(var(--tp-cols, 5), minmax(0, 250px)); gap: 1.5rem; }
+.tile-col { min-width: 0; display: flex; flex-direction: column; }
+.tile-panel .tile-media { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 0; margin-bottom: .75rem; border-radius: 12px; overflow: hidden; background: var(--c-primary-light); color: var(--c-primary); }
+.tile-panel .tile-media:hover { background: var(--c-primary-light); }
+.tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.tile-media:hover img { transform: scale(1.04); }
+.tile-panel .tile-title { display: block; padding: 0; margin-bottom: .35rem; border-radius: 0; background: none; font-weight: 800; font-size: 1rem; line-height: 1.3; color: var(--c-text); }
+.tile-panel .tile-title:hover { background: none; color: var(--c-primary); }
+.market-nav .nav-desktop .tile-col ul { display: grid; min-height: 0; gap: 0; margin: 0 0 .5rem; padding: 0; list-style: none; }
+.tile-panel .tile-col li a { display: block; padding: .2rem 0; border-radius: 0; background: none; font-weight: 400; font-size: .9375rem; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-panel .tile-col li a:hover { background: none; color: var(--c-primary); }
+.tile-panel .tile-all { display: inline-flex; align-items: center; gap: .35rem; align-self: flex-start; margin-top: auto; padding: 0; border-radius: 0; background: none; font-weight: 700; font-size: .9375rem; color: var(--c-primary); }
+.tile-panel .tile-all:hover { background: none; color: var(--c-primary-dark); }
+.tile-panel .tile-all .i { width: 1em; height: 1em; color: currentColor; transition: transform .15s; }
+.tile-panel .tile-all:hover .i { transform: translateX(3px); }
 .footer-trust { border-bottom: 1px solid rgba(255, 255, 255, .12); padding-bottom: 1.75rem; margin-bottom: 2.5rem; }
 .footer-trust ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
 .footer-trust li { display: flex; align-items: flex-start; gap: .65rem; min-width: 0; }
