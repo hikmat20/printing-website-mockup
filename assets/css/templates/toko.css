@@ -24,7 +24,7 @@
 
 /* Header: bayangan halus, menu pada baris sendiri */
 [data-template="toko"] .site-header { border-bottom: 1px solid var(--c-border); }
-[data-template="toko"] .store-nav { background: var(--c-surface); }
+[data-template="toko"] .store-nav:not(.market-nav) { background: var(--c-surface); }
 [data-template="toko"] .store-search .form-control { border-radius: 999px; }
 [data-template="toko"] .store-search .btn { border-radius: 999px; }
 

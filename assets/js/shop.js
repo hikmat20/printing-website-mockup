@@ -117,7 +117,7 @@
     window.clearTimeout(toastTimer); toastTimer = window.setTimeout(function () { toast.classList.remove('is-shown'); }, 2800);
   }
   function badge() {
-    $$('[data-cart-count]').forEach(function (b) { b.textContent = String(cart.length); b.hidden = !cart.length; });
+    $$('[data-cart-count]').forEach(function (b) { b.textContent = String(cart.length); b.hidden = !cart.length && !b.hasAttribute('data-always'); });   /* data-always: lencana header "market" tetap tampil saat 0 */
     $$('.header-cart').forEach(function (a) { a.setAttribute('aria-label', 'Keranjang, ' + cart.length + ' item' + (cart.length ? ', total ' + rupiah(total()) : '')); });
     $$('[data-cart-total]').forEach(function (b) { b.textContent = rupiah(total()); });    /* total berjalan di header "market" */
   }
@@ -135,7 +135,7 @@
     }
     saveCart(); badge();
     if (go) { window.location.href = url('cart'); return; }
-    if (DRAWER) { openDrawer(); return; }                 /* header boutique: tampilkan laci keranjang, bukan toast */
+    if (DRAWER) { openDrawer(); return; }                 /* template dengan laci: tampilkan laci keranjang, bukan toast */
     say(s.name + ' ' + CT.added);
   }
   function readForm(root) {
@@ -336,11 +336,11 @@
   };
 
   /* ------------------------------------------------------------ laci keranjang
-     Hanya untuk header "boutique" (template Etalase) di halaman selain keranjang/checkout. Tombol keranjang di header (atau menu HP)
+     Hanya untuk template dengan templates.<id>.cartDrawer (Etalase) di halaman selain keranjang/checkout. Tombol keranjang di header (atau menu HP)
      membuka panel geser berisi baris keranjang, subtotal, dan tombol lanjut; menambah layanan ke keranjang juga membukanya.
      Tanpa JS, tombol tetap tautan biasa ke /keranjang. Laravel: komponen <x-cart.drawer> yang membaca keranjang yang sama. */
   var PAGE_NOW = document.body.getAttribute('data-page');
-  var DRAWER = ON && PS.site.header === 'boutique' && PAGE_NOW !== 'cart' && PAGE_NOW !== 'checkout';
+  var DRAWER = ON && PS.site.cartDrawer && PAGE_NOW !== 'cart' && PAGE_NOW !== 'checkout';
   var DT = Object.assign({ title: 'Keranjang Anda', close: 'Tutup keranjang', subtotal: 'Subtotal', note: 'Ongkos kirim dan biaya pembayaran dihitung di langkah berikutnya.', noteManual: 'Harga final dan ongkos kirim dikonfirmasi admin.',
     view: 'Lihat keranjang', checkout: 'Lanjut ke checkout', order: 'Lihat keranjang & pesan' }, obj(PT.drawer));
   var drawer = null, drawerLast = null;

@@ -85,7 +85,9 @@
       buttonShape: firstValid(P.buttonShapes, QS.get('buttons'), ts.buttonShape, tpl.buttonShape),
       fontBody:    firstValid(fontIds, QS.get('font'), th.fontBody, tpl.fonts.body),
       fontHeading: firstValid(fontIds, QS.get('hfont'), th.fontHeading, tpl.fonts.heading),
-      package: pkgId, packageName: P.packages[pkgId].name, modules: Object.assign({}, P.packages[pkgId].modules)
+      package: pkgId, packageName: P.packages[pkgId].name, modules: Object.assign({}, P.packages[pkgId].modules),
+      cartDrawer: !!tpl.cartDrawer,       /* keranjang di header membuka laci geser (shop.js), bukan halaman keranjang */
+      trustStrip: !!tpl.trustStrip        /* strip keunggulan di atas footer */
     };
 
     /* Halaman internal: struktur tetap; hanya varian daftar yang boleh dipilih tenant */
@@ -425,10 +427,24 @@
     return PAGE_GROUP[p] || p;
   }
 
+  /* Isi panel Kategori (header market). Gambar ubin = gambar layanan pertama kategori (dekoratif); tanpa layanan, ikon kategori.
+     Jumlah kolom menyesuaikan banyaknya kategori supaya baris terakhir tidak menyisakan ubin sendirian. */
+  function tilePanel() {
+    var n = D.categories.length, cols = n <= 5 ? n : (n === 6 || n === 9) ? 3 : (n === 7 || n === 8) ? 4 : 5;
+    return '<div class="tile-grid" style="--tp-cols:' + Math.max(cols, 1) + '">' + D.categories.map(function (c) {
+      var list = D.services.filter(function (s) { return s.category === c.slug; }), first = list[0], href = esc(url('category', c.slug));
+      return '<div class="tile-col"><a class="tile-media" href="' + href + '" tabindex="-1" aria-hidden="true">' +
+        (first && first.image ? '<img src="' + esc(first.image) + '" alt="" width="400" height="225" loading="lazy">' : ico(c.icon || 'layers', 'i-lg')) + '</a>' +
+        '<a class="tile-title" href="' + href + '">' + esc(c.name) + '</a>' +
+        (list.length ? '<ul>' + list.slice(0, 3).map(function (s) { return '<li><a href="' + esc(url('service', s.slug)) + '">' + esc(s.name) + '</a></li>'; }).join('') + '</ul>' : '') +
+        '<a class="tile-all" href="' + href + '">Lihat semua ' + ico('arrow-right') + '</a></div>';
+    }).join('') + '</div>';
+  }
+
   function navDesktop(item, page) {
     var lead = item.icon && S.header === 'market' ? ico(item.icon, 'nav-ico') : '';     /* ikon di depan menu hanya pada header "market" */
     if (item.dropdown) {
-      var links, active, mega = false;
+      var links, active, mega = false, tiles = false;
       if (item.dropdown === 'categories' && S.header === 'megamenu') {
         /* Panel lebar: tiap kategori + beberapa layanannya, langsung terlihat tanpa membuka halaman */
         active = page === 'services'; mega = true;
@@ -436,6 +452,10 @@
           var items = D.services.filter(function (s) { return s.category === c.slug; }).slice(0, 4).map(function (s) { return '<li><a href="' + url('service', s.slug) + '">' + esc(s.name) + '</a></li>'; }).join('');
           return '<div class="mega-col"><a class="mega-head" href="' + url('category', c.slug) + '">' + ico(c.icon) + '<span>' + esc(c.name) + '</span></a>' + (items ? '<ul>' + items + '</ul>' : '') + '</div>';
         }).join('') + '</div><a class="dropdown-all" href="' + url('services') + '">Lihat semua layanan ' + ico('arrow-right') + '</a>';
+      } else if (item.dropdown === 'categories' && S.header === 'market') {
+        /* Panel ubin (header market): satu ubin gambar per kategori, tiga layanan, dan tautan "Lihat semua" */
+        active = false; mega = true; tiles = true;
+        links = tilePanel();
       } else if (item.dropdown === 'categories') {
         active = page === 'services' && !item.plain;
         links = D.categories.map(function (c) { return '<a href="' + url('category', c.slug) + '">' + ico(c.icon) + esc(c.name) + '</a>'; }).join('') +
@@ -445,8 +465,8 @@
         links = item.dropdown.map(function (c) { return '<a href="' + url(c.route) + '"' + (c.route === page ? ' aria-current="page"' : '') + '>' + esc(c.label) + '</a>'; }).join('');
       }
       var id = 'dd-' + item.label.toLowerCase().replace(/\W+/g, '');
-      return '<li class="has-dropdown' + (mega ? ' has-mega' : '') + (item.cls ? ' ' + item.cls : '') + '"><button type="button" class="nav-toggle' + (active ? ' is-active' : '') + '" aria-expanded="false" aria-controls="' + id + '">' +
-        lead + esc(item.label) + ico('chevron-down') + '</button><div class="dropdown-panel' + (mega ? ' mega-panel' : '') + '" id="' + id + '">' + links + '</div></li>';
+      return '<li class="has-dropdown' + (mega ? ' has-mega' : '') + (tiles ? ' has-tiles' : '') + (item.cls ? ' ' + item.cls : '') + '"><button type="button" class="nav-toggle' + (active ? ' is-active' : '') + '" aria-expanded="false" aria-controls="' + id + '">' +
+        lead + esc(item.label) + ico('chevron-down') + '</button><div class="dropdown-panel' + (tiles ? ' tile-panel' : mega ? ' mega-panel' : '') + '" id="' + id + '">' + links + '</div></li>';
     }
     var is = item.route === page;
     return '<li><a class="nav-link-item' + (is ? ' is-active' : '') + '"' + (is ? ' aria-current="page"' : '') + ' href="' + url(item.route) + '">' + lead + esc(item.label) + '</a></li>';
@@ -471,16 +491,29 @@
 
   /* Tautan keranjang (paket Semi e-commerce); isi dan jumlahnya dikelola shop.js */
   function cartLink(cls, withTotal) {
-    var drawer = S.header === 'boutique' ? ' data-cart-open aria-haspopup="dialog"' : '';      /* header boutique: tombol membuka laci keranjang (shop.js); tanpa JS tetap tautan ke /keranjang */
+    var drawer = S.cartDrawer ? ' data-cart-open aria-haspopup="dialog"' : '';      /* template dengan laci (templates.<id>.cartDrawer): tombol membuka laci keranjang (shop.js); tanpa JS tetap tautan ke /keranjang */
     return '<a class="btn btn-outline-brand btn-sm ' + cls + '" href="' + url('cart') + '"' + drawer + ' aria-label="Keranjang">' + ico('shopping-cart') +
       '<span class="inq-label">Keranjang</span><span class="inq-count" data-cart-count hidden>0</span>' +
       (withTotal ? '<span class="cart-sum" data-cart-total>' + rupiah(0) + '</span>' : '') + '</a>';   /* total berjalan diisi shop.js */
   }
 
+  /* Keranjang header "market": ikon dengan lencana, label kecil dan total berjalan (diisi shop.js); tanpa bingkai di layar lebar */
+  function marketCart() {
+    var drawer = S.cartDrawer ? ' data-cart-open aria-haspopup="dialog"' : '';
+    return '<a class="header-cart header-cart--market" href="' + url('cart') + '"' + drawer + ' aria-label="Keranjang">' +
+      '<span class="hc-ico">' + ico('shopping-cart') + '<span class="inq-count" data-cart-count data-always>0</span></span>' +
+      '<span class="hc-text"><small>Keranjang</small><strong data-cart-total>' + rupiah(0) + '</strong></span></a>';
+  }
+
+  /* Tombol "Masuk" (header market, paket dengan keranjang): akun pelanggan hanya ada di Laravel; di demo klik menampilkan catatan singkat (initLogin) */
+  function loginButton(cls) {
+    return '<button type="button" class="btn header-login ' + (cls || '') + '" data-login aria-haspopup="dialog">' + ico('user') + '<span>Masuk</span></button>';
+  }
+
   /* Kotak cari (varian header "store"): GET ke halaman layanan, ?q= mengisi pencarian di sana */
   function searchForm(market) {
     var keep = PREVIEW_KEYS.filter(function (k) { return QS.has(k); }).map(function (k) { return '<input type="hidden" name="' + esc(k) + '" value="' + esc(QS.get(k)) + '">'; }).join('');   /* GET membuang query pada action: pilihan pratinjau dibawa lewat input tersembunyi */
-    return '<form class="store-search' + (market ? ' store-search--market' : '') + '" role="search" action="' + esc(D.routes.services.mockup) + '" method="get">' + keep + '<label class="visually-hidden" for="hdr-q">Cari layanan</label>' + (market ? '' : ico('search')) +
+    return '<form class="store-search' + (market ? ' store-search--market' : '') + '" role="search" action="' + esc(D.routes.services.mockup) + '" method="get">' + keep + '<label class="visually-hidden" for="hdr-q">Cari layanan</label>' + ico('search') +
       '<input id="hdr-q" name="q" type="search" class="form-control" placeholder="' + (market ? 'Cari produk cetak, mis. banner atau jilid' : 'Cari layanan, mis. banner atau jilid') + '" maxlength="80" autocomplete="off">' +
       '<button type="submit" class="btn btn-brand btn-sm"' + (market ? ' aria-label="Cari">' + ico('arrow-right') : '>Cari') + '</button></form>';
   }
@@ -543,13 +576,13 @@
       : D.nav;
     var nav = '<nav class="nav-desktop" aria-label="Navigasi utama"><ul>' + items.map(function (n) { return navDesktop(n, page); }).join('') + '</ul></nav>';
     return (S.header === 'topbar' ? topbar() : '') + (S.header === 'store' ? '<div class="promo-bar"><div class="container"><span>' + ico('truck') + ' ' + esc(T.promoBar || ('Buka ' + T.hoursSummary + ' • ' + T.city)) + '</span></div></div>' : '') +
-      '<div class="container"><div class="header-inner">' +
+      '<div class="container"><div class="header-inner' + (market ? ' market-inner' : '') + '">' +
       '<a class="brand" href="' + url('home') + '" aria-label="' + esc(T.name) + ' — Beranda">' +
       '<img src="' + esc(T.logo) + '" alt="" width="42" height="42"><span class="brand-text"><span>' + esc(T.name) + '</span><small>' + esc(T.tagline) + '</small></span></a>' +
       (store ? searchForm(market) : nav) +
-      (S.modules.order === 'cart' ? cartLink('header-inq header-cart', market) : '') +
+      (market && S.modules.order === 'cart' ? loginButton() + marketCart() : S.modules.order === 'cart' ? cartLink('header-inq header-cart', market) : '') +
       (S.modules.order === 'inquiry' ? inquiryButton('header-inq') : '') +
-      (S.modules.order === 'contact'
+      (market && S.modules.order === 'cart' ? '' : S.modules.order === 'contact'
         ? '<a class="btn btn-brand btn-sm header-cta" href="' + url('contact') + '">' + ico('message-square') + ' Hubungi Kami</a>'
         : '<a class="btn btn-wa btn-sm header-cta" data-wa>' + WA_ICON + ' ' + (S.modules.order === 'inquiry' ? 'Chat Sales' : S.modules.order === 'cart' ? 'Chat Admin' : 'Pesan via WhatsApp') + '</a>') +
       '<button type="button" class="menu-btn" id="menu-open" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu">' + ico('menu', 'i-lg') + '</button>' +
@@ -575,7 +608,7 @@
     return '<div class="mobile-menu-head"><span class="brand"><img src="' + esc(T.logo) + '" alt="" width="42" height="42"><span class="brand-text"><span>' + esc(T.shortName) + '</span></span></span>' +
       '<button type="button" class="menu-btn" id="menu-close" style="margin-left:0" aria-label="Tutup menu">' + ico('x', 'i-lg') + '</button></div>' +
       '<div class="mobile-menu-body"><ul>' + items + '</ul></div>' +
-      '<div class="mobile-menu-foot">' + (S.modules.order === 'inquiry' ? inquiryButton('w-100 mb-2 header-inq--menu') : '') + (S.modules.order === 'cart' ? cartLink('w-100 mb-2 header-inq--menu') : '') + (S.modules.order === 'contact'
+      '<div class="mobile-menu-foot">' + (S.modules.order === 'inquiry' ? inquiryButton('w-100 mb-2 header-inq--menu') : '') + (S.modules.order === 'cart' ? cartLink('w-100 mb-2 header-inq--menu') : '') + (S.header === 'market' && S.modules.order === 'cart' ? loginButton('btn-outline-brand w-100 mb-2') : '') + (S.modules.order === 'contact'
         ? '<a class="btn btn-brand w-100" href="' + url('contact') + '">' + ico('message-square') + ' Hubungi Kami</a>'
         : '<a class="btn btn-wa w-100" data-wa>' + WA_ICON + ' ' + (S.modules.order === 'inquiry' ? 'Chat Sales' : S.modules.order === 'cart' ? 'Chat Admin' : 'Pesan via WhatsApp') + '</a>') +
       '<p class="form-note text-center mt-2 mb-0">Buka ' + esc(T.hoursSummary) + ' • ' + esc(T.city) + '</p></div>';
@@ -595,7 +628,7 @@
       .filter(function (r) { return r[0] !== 'pricing' || S.modules.pricingPage; })
       .map(function (r) { return '<li><a href="' + url(r[0]) + '">' + r[1] + '</a></li>'; }).join('');
     /* Strip kepercayaan (header "market"): keunggulan yang sama dengan section trust, diulang di atas footer */
-    var strip = S.header === 'market' && Array.isArray(D.trust) && D.trust.length
+    var strip = S.trustStrip && Array.isArray(D.trust) && D.trust.length
       ? '<div class="footer-trust"><div class="container"><ul>' + D.trust.map(function (t) { return '<li>' + ico(t.icon) + '<span><strong>' + esc(t.title) + '</strong>' + esc(t.text) + '</span></li>'; }).join('') + '</ul></div></div>' : '';
     return strip + '<div class="container"><div class="row g-4 g-lg-5">' +
       '<div class="col-lg-4"><a class="brand mb-3" href="' + url('home') + '"><img src="' + esc(T.logoLight) + '" alt="" width="42" height="42"><span class="brand-text"><span>' + esc(T.name) + '</span><small>' + esc(T.tagline) + '</small></span></a>' +
@@ -820,6 +853,19 @@
     });
   }
 
+  /* Tombol "Masuk": demo statis tidak punya akun pelanggan (itu bagian Laravel), jadi klik hanya menampilkan catatan singkat */
+  function initLogin() {
+    var toast = null, timer = 0;
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-login]');
+      if (!b) return;
+      if (!toast) { toast = document.createElement('div'); toast.className = 'inq-toast'; toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite'); document.body.appendChild(toast); }
+      toast.textContent = ''; toast.classList.add('is-shown');
+      window.setTimeout(function () { toast.textContent = 'Masuk akun tersedia di versi Laravel. Demo ini hanya menampilkan tampilannya.'; }, 30);
+      window.clearTimeout(timer); timer = window.setTimeout(function () { toast.classList.remove('is-shown'); }, 3600);
+    });
+  }
+
   /* FAQ accordion (satu terbuka per daftar) */
   function initAccordion() {
     document.addEventListener('click', function (e) {
@@ -941,6 +987,7 @@
     initScroll();
     initMobileMenu();
     initDropdowns();
+    initLogin();
     initAccordion();
     initLightbox();
     initSliders();
